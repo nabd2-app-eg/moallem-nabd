@@ -121,6 +121,17 @@
     .page-meta-header { display: none; }
     .ayah-span { display: inline; }
     .ayah-mark { color: #b45309; font-size: 1.15em; white-space: nowrap; }
+    .rec-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .rec-warn { background: #fff7ed; border: 2px solid #f97316; color: #9a3412; border-radius: 10px; padding: 6px 10px; font-weight: 700; margin-bottom: 8px; }
+    .rec-list { display: flex; flex-direction: column; gap: 8px; }
+    .rec-item { border: 2px solid #bae6fd; background: #f0f9ff; border-radius: 12px; padding: 8px 10px; min-width: 0; }
+    .rec-title { font-weight: 800; color: #0c4a6e; overflow-wrap: anywhere; }
+    .rec-snip { font-family: "AmiriQuran", serif; font-size: 1.1rem; color: #334155; overflow-wrap: anywhere; margin: 2px 0; }
+    .rec-meta { font-size: 0.8rem; color: #64748b; }
+    .rec-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .rec-btns button, .rec-top button { padding: 6px 12px; border-radius: 10px; border: 0; font-weight: 800; font-family: inherit; cursor: pointer; }
+    .rec-play { background: #0284c7; color: #fff; } .rec-dl { background: #059669; color: #fff; } .rec-del { background: #fee2e2; color: #be123c; }
+    .rec-toast { position: fixed; bottom: 12px; right: 12px; left: 12px; background: #7c2d12; color: #fff; padding: 8px 12px; border-radius: 10px; font-weight: 700; z-index: 50; text-align: center; display: none; }
     .live-box {
       background: #f0f9ff; border: 2px dashed #0284c7; border-radius: 14px;
       padding: 8px 12px; min-height: 44px; font-size: 1.02rem; font-weight: 700; color: #0369a1; margin-bottom: 8px;
@@ -223,6 +234,18 @@
       <div class="live-box" id="liveTranscriptBox">اضغط على "ابدأ التسميع بصوتك" واقرأ الصفحة بصوت واضح. بعد الانتهاء سيوضّح التطبيق الفروق بين ما سمعه وبين الآية. التسميع بالميكروفون يحتاج اتصالاً بالإنترنت.</div>
       <div id="errorsReportContainer"><div class="success-banner">لا توجد أخطاء مسجلة بعد — ابدأ التسميع لعرض التحليل التفصيلي.</div></div>
     </section>
+
+    <section class="card" id="recordingsCard">
+      <h2 class="card-header-title">🎙️ تسجيلاتي</h2>
+      <div class="rec-top">
+        <span class="status-pill" id="recUsage">جاري القراءة...</span>
+        <button class="rec-del" id="recClearAll" type="button">🗑️ مسح الكل</button>
+      </div>
+      <div class="rec-warn" id="recWarn" style="display:none"></div>
+      <div class="rec-list" id="recList"></div>
+      <audio id="recArchiveAudio" preload="none" style="display:none"></audio>
+    </section>
+    <div class="rec-toast" id="recToast" role="status"></div>
 
     <section class="card" id="aboutAppCard">
       <h2 class="card-header-title">🌟 نبذة عن تطبيق «معلم نبض»</h2>
@@ -542,6 +565,7 @@
     }
 
     // تسجيل صوت المستخدم أثناء التسميع (MediaRecorder) لإعادة سماعه
+    let recStartTs = 0, recStartPage = 1, recPausedAt = 0, recPausedTotal = 0;
     let myRecorder = null, myRecStream = null, myRecChunks = [], myRecUrl = null, myRecMime = "";
     function pickRecMime() {
       if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
@@ -566,7 +590,9 @@
         let rec;
         try { rec = myRecMime ? new MediaRecorder(stream, { mimeType: myRecMime }) : new MediaRecorder(stream); }
         catch (e) { stream.getTracks().forEach((t) => t.stop()); return; }
-        myRecorder = rec;
+        myRecorder = rec; recStartTs = Date.now(); recStartPage = currentPageNum; recPausedAt = 0; recPausedTotal = 0;
+        rec.onpause = () => { recPausedAt = Date.now(); };
+        rec.onresume = () => { if (recPausedAt) { recPausedTotal += Date.now() - recPausedAt; recPausedAt = 0; } };
         rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) myRecChunks.push(ev.data); };
         rec.onstop = () => {
           if (myRecStream) { myRecStream.getTracks().forEach((t) => t.stop()); myRecStream = null; }
@@ -576,6 +602,9 @@
           myRecUrl = URL.createObjectURL(blob);
           document.getElementById("myRecordingAudio").src = myRecUrl;
           setMyRecBtn(true, "🔊 اسمع تسجيلي (بصوتك أنت)");
+          const endTs = Date.now();
+          if (recPausedAt) { recPausedTotal += endTs - recPausedAt; recPausedAt = 0; }
+          try { saveRecordingToArchive(blob, { page: recStartPage, ts: recStartTs, dur: (endTs - recStartTs - recPausedTotal) / 1000, snippet: firstAyahSnippet(recStartPage) }); } catch (e) { recToast("تنبيه: التسجيل ما اتخزّنش في الأرشيف."); }
         };
         rec.start(1000);
       }).catch(() => {});
@@ -592,6 +621,124 @@
       a.play().then(() => setMyRecBtn(true, "⏹️ إيقاف تسجيلي")).catch(() => {});
     }
     document.getElementById("playMyRecordingBtn").addEventListener("click", playMyRecording);
+
+
+    // ===== أرشيف التسجيلات (IndexedDB) =====
+    const REC_DB = "moallem_nabd_recordings", REC_STORE = "recs";
+    function recDb() {
+      return new Promise((res, rej) => {
+        if (!window.indexedDB) return rej(new Error("no idb"));
+        const rq = indexedDB.open(REC_DB, 1);
+        rq.onupgradeneeded = () => { rq.result.createObjectStore(REC_STORE, { keyPath: "id", autoIncrement: true }); };
+        rq.onsuccess = () => res(rq.result);
+        rq.onerror = () => rej(rq.error);
+      });
+    }
+    function recTx(mode, fn) {
+      return recDb().then((db) => new Promise((res, rej) => {
+        const tx = db.transaction(REC_STORE, mode);
+        const out = fn(tx.objectStore(REC_STORE));
+        tx.oncomplete = () => { db.close(); res(out && out.result !== undefined ? out.result : undefined); };
+        tx.onerror = tx.onabort = () => { db.close(); rej(tx.error || new Error("tx")); };
+      }));
+    }
+    function recToast(msg) {
+      const t = document.getElementById("recToast");
+      t.textContent = msg; t.style.display = "block";
+      clearTimeout(recToast._t); recToast._t = setTimeout(() => { t.style.display = "none"; }, 6000);
+    }
+    function fmtDur(sec) { sec = Math.max(0, Math.round(sec)); return "\u2066" + (Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0")) + "\u2069"; }
+    function fmtSize(b) { return b >= 1073741824 ? (b / 1073741824).toFixed(1) + " جيجا" : b >= 1048576 ? (b / 1048576).toFixed(1) + " ميجا" : Math.max(1, Math.round(b / 1024)) + " كيلو"; }
+    function fmtWhen(ts) {
+      try { return new Date(ts).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true }).replace(" في ", " "); } catch (e) { return new Date(ts).toLocaleString(); }
+    }
+    function firstAyahSnippet(pageNum) {
+      const po = getPageObject(pageNum);
+      if (!po || !po.ayahs.length) return "";
+      let t = String(po.ayahs[0].text || "").replace(/^\uFEFF/, "");
+      if (po.ayahs[0].numberInSurah === 1) { const m = bismillahPrefix(t); if (m && t.length > m.length) t = t.slice(m.length); }
+      const w = t.trim().split(/\s+/);
+      return w.slice(0, 6).join(" ") + (w.length > 6 ? " …" : "");
+    }
+    function extFor(mime) { return /ogg/.test(mime) ? "ogg" : /mp4|aac/.test(mime) ? "m4a" : "webm"; }
+    let recPlayingId = null, recPlayUrl = null;
+    async function saveRecordingToArchive(blob, meta) {
+      try {
+        await recTx("readwrite", (st) => st.add({ page: meta.page, ts: meta.ts, dur: meta.dur, size: blob.size, mime: blob.type || "audio/webm", snippet: meta.snippet, blob }));
+        renderRecordings();
+      } catch (e) {
+        recToast("تنبيه: التسجيل ما اتخزّنش في الأرشيف (المساحة أو الصلاحيات). التسميع كمل عادي.");
+      }
+    }
+    async function renderRecordings() {
+      const list = document.getElementById("recList"), usage = document.getElementById("recUsage"), warn = document.getElementById("recWarn");
+      let items = [];
+      try { items = (await recTx("readonly", (st) => st.getAll())) || []; }
+      catch (e) { usage.textContent = "الأرشيف غير متاح على هذا المتصفح"; list.innerHTML = ""; return; }
+      items.sort((a, b) => b.ts - a.ts);
+      const total = items.reduce((n, r) => n + (r.size || 0), 0);
+      let line = "المستخدم: " + fmtSize(total) + " (" + toArabicDigits(items.length) + " تسجيل)";
+      warn.style.display = "none";
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          if (est && est.quota) {
+            line += " من حوالي " + fmtSize(est.quota);
+            if (est.usage / est.quota > 0.8) { warn.textContent = "⚠️ مساحة التخزين قاربت على الانتهاء. نزّل التسجيلات المهمة وامسح القديم."; warn.style.display = "block"; }
+          }
+        }
+      } catch (e) {}
+      usage.textContent = line;
+      if (!items.length) { list.innerHTML = '<div class="rec-meta">لا توجد تسجيلات بعد. ابدأ تسميعاً وسيُحفظ تسجيلك هنا.</div>'; return; }
+      list.innerHTML = "";
+      items.forEach((r) => {
+        const d = document.createElement("div"); d.className = "rec-item";
+        const t = document.createElement("div"); t.className = "rec-title";
+        t.textContent = "الصفحة " + toArabicDigits(r.page) + " · " + fmtWhen(r.ts) + " · " + fmtDur(r.dur);
+        const sn = document.createElement("div"); sn.className = "rec-snip"; sn.textContent = r.snippet || "";
+        const m = document.createElement("div"); m.className = "rec-meta"; m.textContent = "الحجم: " + fmtSize(r.size);
+        const bt = document.createElement("div"); bt.className = "rec-btns";
+        const pb = document.createElement("button"); pb.type = "button"; pb.className = "rec-play"; pb.textContent = recPlayingId === r.id ? "⏹️ إيقاف" : "▶️ تشغيل";
+        pb.addEventListener("click", () => playArchived(r, pb));
+        const db = document.createElement("button"); db.type = "button"; db.className = "rec-dl"; db.textContent = "⬇️ تنزيل";
+        db.addEventListener("click", () => {
+          const u = URL.createObjectURL(r.blob); const a = document.createElement("a");
+          a.href = u; a.download = "تسميع-صفحة-" + r.page + "-" + new Date(r.ts).toISOString().slice(0, 16).replace(/[:T]/g, "-") + "." + extFor(r.mime);
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
+        });
+        const xb = document.createElement("button"); xb.type = "button"; xb.className = "rec-del"; xb.textContent = "🗑️ مسح";
+        xb.addEventListener("click", async () => {
+          if (!confirm("مسح هذا التسجيل نهائياً؟")) return;
+          if (recPlayingId === r.id) stopArchived();
+          try { await recTx("readwrite", (st) => st.delete(r.id)); } catch (e) { recToast("تعذر المسح"); }
+          renderRecordings();
+        });
+        bt.append(pb, db, xb); d.append(t, sn, m, bt); list.appendChild(d);
+      });
+    }
+    function stopArchived() {
+      const a = document.getElementById("recArchiveAudio");
+      a.pause(); a.removeAttribute("src"); a.load();
+      if (recPlayUrl) { URL.revokeObjectURL(recPlayUrl); recPlayUrl = null; }
+      recPlayingId = null;
+    }
+    function playArchived(r, btn) {
+      const a = document.getElementById("recArchiveAudio");
+      const same = recPlayingId === r.id;
+      stopArchived();
+      if (same) { renderRecordings(); return; }
+      recPlayUrl = URL.createObjectURL(r.blob); recPlayingId = r.id;
+      a.src = recPlayUrl; a.volume = getLoudVolume();
+      a.onended = () => { stopArchived(); renderRecordings(); };
+      a.play().then(() => renderRecordings()).catch(() => { stopArchived(); recToast("تعذر تشغيل هذا التسجيل على المتصفح"); renderRecordings(); });
+    }
+    document.getElementById("recClearAll").addEventListener("click", async () => {
+      if (!confirm("مسح كل التسجيلات نهائياً؟")) return;
+      stopArchived();
+      try { await recTx("readwrite", (st) => st.clear()); } catch (e) { recToast("تعذر المسح"); }
+      renderRecordings();
+    });
+    renderRecordings();
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     function startRecitation() {

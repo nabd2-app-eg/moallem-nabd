@@ -561,8 +561,7 @@
 
     function shareOnWhatsApp() {
       const pageObj = getPageObject(currentPageNum);
-      const errText = lastErrorsList.length === 0 ? "لا توجد أخطاء مسجلة." : lastErrorsList.map((e, idx) => `${idx + 1}) كلمة (#${e.position}): الصحيح "${e.expected}" | المنطوق "${e.heard}"`).join("
-");
+      const errText = lastErrorsList.length === 0 ? "لا توجد أخطاء مسجلة." : lastErrorsList.map((e, idx) => `${idx + 1}) كلمة (#${e.position}): الصحيح "${e.expected}" | المنطوق "${e.heard}"`).join("\n");
       const msg = `📖 *تطبيق معلم نبض* (${APP_VERSION})
 الصفحة: *${pageObj.pageNumber}* (${pageObj.surahs.join(" - ")})
 عدد مرات التسميع: *${completedRepeats} من ${targetRepeats}*
@@ -610,8 +609,7 @@ ${errText}
       const logs = loadDailyLogs();
       const todayKey = getEgyptDateKey();
       const todayItems = logs.filter((x) => x.dateKey === todayKey);
-      const listText = todayItems.length === 0 ? "لا يوجد تسميع مسجل اليوم بعد." : todayItems.map((item, i) => `${i + 1}) صفحة *${item.page}* — مرات التسميع: *${item.repeats}* — الأخطاء: *${item.errorsCount}* (${item.lastTime})`).join("
-");
+      const listText = todayItems.length === 0 ? "لا يوجد تسميع مسجل اليوم بعد." : todayItems.map((item, i) => `${i + 1}) صفحة *${item.page}* — مرات التسميع: *${item.repeats}* — الأخطاء: *${item.errorsCount}* (${item.lastTime})`).join("\n");
       const text = `📒 *سجل التسميع اليومي — تطبيق معلم نبض* (${APP_VERSION})
 التاريخ: *${todayKey}* (توقيت مصر)
 

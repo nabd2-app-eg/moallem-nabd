@@ -210,7 +210,7 @@
             </svg>
           </div>
           <div>
-            <h1 class="app-title">معلم نبض <span id="titleVersion" style="font-size:0.6em;font-weight:600;opacity:0.9;white-space:nowrap;">v1.5.1</span></h1>
+            <h1 class="app-title">معلم نبض <span id="titleVersion" style="font-size:0.6em;font-weight:600;opacity:0.9;white-space:nowrap;">v1.5.2</span></h1>
           </div>
         </div>
       </div>
@@ -227,10 +227,8 @@
     <nav class="tl-nav" aria-label="تنقّل"><a href="#pageCard">📖 المصحف</a><a href="#tilawaCard2">🎧 التلاوة</a></nav>
     <section class="card" id="controlsCard">
       <h2 class="card-header-title">🎙️ التسميع الصوتي والتحكم الكامل</h2>
-      <div id="tilawaNote" style="font-size:0.85rem;margin:6px 0;opacity:0.9;">🎧 التلاوة بصوت الشيخ محمد صديق المنشاوي (مرتّل)، آية آية، وتحتاج اتصالاً بالإنترنت. الخط ونص المصحف يعملان بدون إنترنت بعد تحميل المصحف مرة واحدة.</div>
       <div class="btn-row">
         <button class="btn-recite" id="startReciteBtn" type="button">🎤 ابدأ التسميع بصوتك</button>
-        <button class="btn-tts" id="readPageLoudBtn" type="button">🎧 اسمع التلاوة (المنشاوي - مرتّل)</button>
         <button class="btn-tts" id="playMyRecordingBtn" type="button" disabled>🔊 اسمع تسجيلي (بصوتك أنت)</button>
         <audio id="myRecordingAudio" preload="auto" style="display:none"></audio>
         <button class="btn-pause" id="pauseBtn" type="button">⏸️ إيقاف مؤقت</button>
@@ -393,7 +391,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v1.5.1";
+    const APP_VERSION = "v1.5.2";
     const QURAN_SOURCE_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
     const STORAGE_KEY_QURAN = "moallem_nabd_quran_v1";
     const STORAGE_KEY_PAGE = "moallem_nabd_last_page_v1";
@@ -1026,14 +1024,6 @@
     function getLoudVolume() { return Math.min(1, Math.max(0.2, Number(document.getElementById("volumeSlider").value) || 1)); }
 
     let tilawaAudio = null, tilawaActive = false, tilawaToken = 0;
-    const TILAWA_BASE = "https://cdn.islamic.network/quran/audio/128/ar.minshawi/";
-    function tilawaStartNumber(pageNum) {
-      if (pageNum === 1) return 1;
-      if (!quranData || quranData.length < 604) return null;
-      let n = 1;
-      for (let i = 0; i < pageNum - 1; i++) n += quranData[i].ayahs.length;
-      return n;
-    }
     function tilawaFail(msg) {
       stopTilawa();
       document.getElementById("reciteStatePill").textContent = "الحالة: " + msg;
@@ -1043,36 +1033,6 @@
       tilawaToken++; tilawaActive = false;
       if (tilawaAudio) { try { tilawaAudio.pause(); } catch (e) {} tilawaAudio.onended = null; tilawaAudio.onerror = null; tilawaAudio = null; }
     }
-    function readPageLoud() {
-      stopAll(false); isStopped = false; isPaused = false;
-      if (!navigator.onLine) { tilawaFail("التلاوة محتاجة نت. النص شغال بدون نت."); return; }
-      const pageObj = getPageObject(currentPageNum);
-      const start = tilawaStartNumber(currentPageNum);
-      if (start === null || !pageObj.ayahs.length || pageObj.surahs[0] === "المصحف الشريف") {
-        tilawaFail("حمّل القرآن كاملاً أولاً (من آخر الصفحة) عشان تشتغل التلاوة لباقي الصفحات."); return;
-      }
-      const total = pageObj.ayahs.length;
-      const repeatsNeeded = Math.max(1, Number(document.getElementById("repeatCountInput").value) || 1);
-      const token = ++tilawaToken; tilawaActive = true;
-      tilawaAudio = new Audio(); tilawaAudio.preload = "auto";
-      setupMediaSession();
-      let idx = 0, count = 1; completedRepeats = 1; updateRepeatBadge();
-      function playNext() {
-        if (token !== tilawaToken) return;
-        if (idx >= total) {
-          if (count >= repeatsNeeded) { tilawaActive = false; document.getElementById("reciteStatePill").textContent = "الحالة: انتهت التلاوة ✅"; return; }
-          count++; idx = 0; completedRepeats = count; updateRepeatBadge();
-        }
-        tilawaAudio.src = TILAWA_BASE + (start + idx) + ".mp3";
-        tilawaAudio.volume = getLoudVolume();
-        document.getElementById("reciteStatePill").textContent = "الحالة: تلاوة آية " + (idx + 1) + " من " + total + " 🎧";
-        tilawaAudio.play().catch(() => { if (token === tilawaToken && !isPaused) tilawaFail("التلاوة محتاجة نت. النص شغال بدون نت."); });
-      }
-      tilawaAudio.onended = () => { idx++; playNext(); };
-      tilawaAudio.onerror = () => { if (token === tilawaToken) tilawaFail("التلاوة محتاجة نت. النص شغال بدون نت."); };
-      playNext();
-    }
-
     function pauseProgram() {
       if (tilawaActive && tilawaAudio) {
         isPaused = !isPaused;
@@ -1110,7 +1070,7 @@
           artist: "م/ عبدالرحمن قطب الدبيس - مشروع تنزيل",
           album: "حفظ القرآن الكريم"
         });
-        navigator.mediaSession.setActionHandler("play", () => { if (isPaused) pauseProgram(); else readPageLoud(); });
+        navigator.mediaSession.setActionHandler("play", () => { if (isPaused) pauseProgram(); });
         navigator.mediaSession.setActionHandler("pause", () => { if (!isPaused) pauseProgram(); });
         navigator.mediaSession.setActionHandler("stop", () => { stopAll(true); });
       }
@@ -1226,7 +1186,6 @@ ${listText}
     });
 
     document.getElementById("startReciteBtn").addEventListener("click", startRecitation);
-    document.getElementById("readPageLoudBtn").addEventListener("click", readPageLoud);
     document.getElementById("pauseBtn").addEventListener("click", pauseProgram);
     document.getElementById("stopAllBtn").addEventListener("click", () => stopAll(true));
     document.getElementById("shareWhatsAppBtn").addEventListener("click", shareOnWhatsApp);

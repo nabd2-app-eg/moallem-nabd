@@ -1,4 +1,4 @@
-const CACHE_NAME = "moallem-nabd-cache-v1.5.1";
+const CACHE_NAME = "moallem-nabd-cache-v1.5.2";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",

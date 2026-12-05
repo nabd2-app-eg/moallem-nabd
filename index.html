@@ -271,6 +271,7 @@
         <p style="margin: 0 0 8px; font-weight: 800;">تطبيق حفظ وتسميع القرآن الكريم بصفحة كاملة — الخط والنص يعملان بدون إنترنت بعد التحميل</p>
         <p style="margin: 0 0 8px;"><strong>«معلم نبض»</strong> هو تطبيق قرآني تفاعلي مجاني لوجه الله تعالى، صُمم ليكون معيناً عملياً لحفظ القرآن الكريم ومراجعته بصفحة كاملة على هاتفي <strong>أندرويد</strong> و<strong>آيفون</strong>، مع حفظ نص المصحف والخط على الجهاز بعد تحميله مرة واحدة من <strong>مشروع تنزيل (Tanzil)</strong>، فيعمل النص بدون إنترنت. التلاوة والتسميع بالميكروفون يحتاجان اتصالاً بالإنترنت.</p>
         <p style="margin: 0;">يجمع التطبيق بين التسميع الصوتي وتوضيح الفروق بين ما سمعه والآية، وتكرار التسميع، والقراءة بصوت عالٍ، والتحكم من أزرار الموبايل وأزرار الإيقاف، وسجل التسميع اليومي التلقائي مع النسخ الاحتياطي ومشاركة النتائج عبر <strong>واتساب</strong>، وعرض التاريخ الهجري والميلادي والساعة بتوقيت مصر.</p>
+        <p style="margin: 8px 0 0;">صور صفحات مصحف المدينة النبوية من مجمع الملك فهد لطباعة المصحف الشريف، رواية حفص، عبر مستودع QuranHub المفتوح.</p>
       </div>
     </section>
 
@@ -593,12 +594,14 @@
       const offline = !navigator.onLine;
       wrap.innerHTML = "";
       const m = document.createElement("div"); m.className = "mimg-msg";
-      m.textContent = offline ? "هذه الصفحة غير محفوظة على جهازك ولا يوجد اتصال بالإنترنت. اتصل بالإنترنت ثم نزّل المصحف كله مرة واحدة ليعمل بدون إنترنت." : "تعذر تحميل صورة الصفحة الآن. جرّب مرة أخرى أو نزّل المصحف كله.";
+      m.textContent = offline ? "صورة هذه الصفحة غير محفوظة على جهازك ولا يوجد اتصال بالإنترنت. نعرض لك النص مؤقتاً. اتصل بالإنترنت ثم نزّل المصحف كله مرة واحدة ليعمل بدون إنترنت." : "تعذر تحميل صورة الصفحة الآن. نعرض لك النص مؤقتاً. جرّب مرة أخرى أو نزّل المصحف كله.";
       m.appendChild(document.createElement("br"));
       const b1 = document.createElement("button"); b1.type = "button"; b1.textContent = "⬇️ نزّل المصحف كله"; b1.addEventListener("click", startDownloadAll);
       const b2 = document.createElement("button"); b2.type = "button"; b2.style.marginInlineStart = "6px"; b2.textContent = "🔄 إعادة المحاولة"; b2.addEventListener("click", () => showPageImage(n));
-      const b3 = document.createElement("button"); b3.type = "button"; b3.style.marginInlineStart = "6px"; b3.className = "mt-alt"; b3.textContent = "🔤 اعرض النص"; b3.addEventListener("click", () => { viewMode = "text"; localStorage.setItem(STORAGE_KEY_VIEW, "text"); showPageImage(n); });
+      const b3 = document.createElement("button"); b3.type = "button"; b3.style.marginInlineStart = "6px"; b3.className = "mt-alt"; b3.textContent = "🔤 اعرض النص دائماً"; b3.addEventListener("click", () => { viewMode = "text"; localStorage.setItem(STORAGE_KEY_VIEW, "text"); showPageImage(n); });
       m.append(b1, b2, b3); wrap.appendChild(m);
+      document.getElementById("quranPageContainer").classList.remove("vh");
+      document.getElementById("pageCard").classList.remove("img-mode");
     }
     document.getElementById("viewModeBtn").addEventListener("click", () => {
       viewMode = viewMode === "image" ? "text" : "image";

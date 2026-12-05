@@ -190,7 +190,9 @@
       <h2 class="card-header-title">🎙️ التسميع الصوتي والتحكم الكامل</h2>
       <div class="btn-row">
         <button class="btn-recite" id="startReciteBtn" type="button">🎤 ابدأ التسميع بصوتك وتصحيح الخطأ</button>
-        <button class="btn-tts" id="readPageLoudBtn" type="button">🔊 اسمع الصفحة بصوت عالٍ</button>
+        <button class="btn-tts" id="readPageLoudBtn" type="button">🔊 اسمع القراءة (بصوت الجهاز)</button>
+        <button class="btn-tts" id="playMyRecordingBtn" type="button" disabled>🔊 اسمع تسجيلي (بصوتك أنت)</button>
+        <audio id="myRecordingAudio" preload="auto" style="display:none"></audio>
         <button class="btn-pause" id="pauseBtn" type="button">⏸️ إيقاف مؤقت</button>
         <button class="btn-stop" id="stopAllBtn" type="button">⏹️ إيقاف تام</button>
         <button class="btn-whatsapp" id="shareWhatsAppBtn" type="button">📲 إرسال التقرير بالواتساب</button>
@@ -414,9 +416,35 @@
 
     function normalizeArabic(text) {
       return (text || "")
-        .replace(/[ً-ٰٟۖ-ۭ]/g, "")
-        .replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه")
-        .replace(/[^ء-ي\s]/g, " ").replace(/\s+/g, " ").trim();
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\u0640]/g, "")
+        .replace(/[\u0671\u0622\u0623\u0625]/g, "\u0627")
+        .replace(/\u0649|\u06CC/g, "\u064A").replace(/\u06A9/g, "\u0643")
+        .replace(/\u0624/g, "\u0648").replace(/\u0626/g, "\u064A").replace(/\u0621/g, "")
+        .replace(/\u0629/g, "\u0647")
+        .replace(/[^\u0621-\u064A\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    // تسامح في المقارنة: «ال» التعريف، وحرف واحد في كلمة قصيرة
+    function editDistanceAtMostOne(a, b) {
+      if (a === b) return true;
+      if (Math.abs(a.length - b.length) > 1) return false;
+      let i = 0;
+      while (i < a.length && i < b.length && a[i] === b[i]) i++;
+      if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+      if (a.length > b.length) return a.slice(i + 1) === b.slice(i);
+      return a.slice(i) === b.slice(i + 1);
+    }
+    function wordsMatch(exp, heard) {
+      if (exp === heard) return true;
+      const noAlef = (w) => w.replace(/\u0627/g, "");
+      if (noAlef(exp) === noAlef(heard)) return true;
+      const dropAl = (w) => w.replace(/^([\u0648\u0641\u0628\u0643\u0644]?)\u0627\u0644(?=.{2})/, "$1");
+      const lostAlef = (w) => w.replace(/^([\u0648\u0641\u0628\u0643\u0644]?)\u0627\u0644(?=.{2})/, "$1\u0644");
+      if (dropAl(exp) === dropAl(heard)) return true;
+      if (lostAlef(exp) === heard || lostAlef(heard) === exp) return true;
+      const e2 = noAlef(dropAl(exp)), h2 = noAlef(dropAl(heard));
+      if (Math.min(e2.length, h2.length) >= 3 && Math.max(e2.length, h2.length) <= 4 && editDistanceAtMostOne(e2, h2)) return true;
+      return false;
     }
 
     function analyzeRecitation(spokenText) {
@@ -428,7 +456,7 @@
       for (let i = 0; i < heardWords.length; i++) {
         const expWord = expectedWords[i] || "(زيادة كلمة)";
         const hrdWord = heardWords[i];
-        if (expWord !== hrdWord) {
+        if (!wordsMatch(expWord, hrdWord)) {
           errors.push({
             position: i + 1,
             expected: expWord,
@@ -462,6 +490,59 @@
       html += `</div>`;
       box.innerHTML = html;
     }
+
+    // تسجيل صوت المستخدم أثناء التسميع (MediaRecorder) لإعادة سماعه
+    let myRecorder = null, myRecStream = null, myRecChunks = [], myRecUrl = null, myRecMime = "";
+    function pickRecMime() {
+      if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+      const c = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+      for (let i = 0; i < c.length; i++) { if (MediaRecorder.isTypeSupported(c[i])) return c[i]; }
+      return "";
+    }
+    function setMyRecBtn(enabled, label) {
+      const b = document.getElementById("playMyRecordingBtn");
+      b.disabled = !enabled;
+      if (label) b.textContent = label;
+    }
+    function startMyRecording() {
+      if (myRecorder && (myRecorder.state === "recording" || myRecorder.state === "paused")) {
+        if (myRecorder.state === "paused") { try { myRecorder.resume(); } catch (e) {} }
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return;
+      navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+        if (isStopped) { stream.getTracks().forEach((t) => t.stop()); return; }
+        myRecStream = stream; myRecChunks = []; myRecMime = pickRecMime();
+        let rec;
+        try { rec = myRecMime ? new MediaRecorder(stream, { mimeType: myRecMime }) : new MediaRecorder(stream); }
+        catch (e) { stream.getTracks().forEach((t) => t.stop()); return; }
+        myRecorder = rec;
+        rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) myRecChunks.push(ev.data); };
+        rec.onstop = () => {
+          if (myRecStream) { myRecStream.getTracks().forEach((t) => t.stop()); myRecStream = null; }
+          if (!myRecChunks.length) return;
+          const blob = new Blob(myRecChunks, { type: rec.mimeType || myRecMime || "audio/webm" });
+          if (myRecUrl) { try { URL.revokeObjectURL(myRecUrl); } catch (e) {} }
+          myRecUrl = URL.createObjectURL(blob);
+          document.getElementById("myRecordingAudio").src = myRecUrl;
+          setMyRecBtn(true, "🔊 اسمع تسجيلي (بصوتك أنت)");
+        };
+        rec.start(1000);
+      }).catch(() => {});
+    }
+    function stopMyRecording() {
+      if (myRecorder && (myRecorder.state === "recording" || myRecorder.state === "paused")) { try { myRecorder.stop(); } catch (e) {} }
+    }
+    function playMyRecording() {
+      const a = document.getElementById("myRecordingAudio");
+      if (!myRecUrl) return;
+      if (!a.paused) { a.pause(); a.currentTime = 0; setMyRecBtn(true, "🔊 اسمع تسجيلي (بصوتك أنت)"); return; }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      a.volume = getLoudVolume();
+      a.onended = () => setMyRecBtn(true, "🔊 اسمع تسجيلي (بصوتك أنت)");
+      a.play().then(() => setMyRecBtn(true, "⏹️ إيقاف تسجيلي")).catch(() => {});
+    }
+    document.getElementById("playMyRecordingBtn").addEventListener("click", playMyRecording);
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     function startRecitation() {
@@ -497,6 +578,7 @@
         if (!isStopped && !isPaused) { try { recognition.start(); } catch (e) {} }
       };
       try { recognition.start(); setupMediaSession(); } catch (e) {}
+      startMyRecording();
     }
 
     function getLoudVolume() { return Math.min(1, Math.max(0.2, Number(document.getElementById("volumeSlider").value) || 1)); }
@@ -529,10 +611,12 @@
       if (isPaused) {
         if ("speechSynthesis" in window) window.speechSynthesis.pause();
         if (recognition && isRecognizing) { try { recognition.stop(); } catch (e) {} }
+        if (myRecorder && myRecorder.state === "recording") { try { myRecorder.pause(); } catch (e) {} }
         document.getElementById("reciteStatePill").textContent = "الحالة: متوقف مؤقتاً ⏸️";
         document.getElementById("pauseBtn").textContent = "▶️ استئناف";
       } else {
         if ("speechSynthesis" in window) window.speechSynthesis.resume();
+        if (myRecorder && myRecorder.state === "paused") { try { myRecorder.resume(); } catch (e) {} }
         document.getElementById("reciteStatePill").textContent = "الحالة: مستمر ▶️";
         document.getElementById("pauseBtn").textContent = "⏸️ إيقاف مؤقت";
         if (!isStopped) startRecitation();
@@ -544,6 +628,7 @@
       document.getElementById("pauseBtn").textContent = "⏸️ إيقاف مؤقت";
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       if (recognition) { try { recognition.abort(); } catch (e) {} }
+      stopMyRecording();
       if (updateLabel) document.getElementById("reciteStatePill").textContent = "الحالة: متوقف تماماً ⏹️";
     }
 
@@ -676,6 +761,10 @@ ${listText}
     document.getElementById("shareWhatsAppBtn").addEventListener("click", shareOnWhatsApp);
 
     if ("serviceWorker" in navigator) {
+      const hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (hadController && !window.__swReloaded && !(myRecorder && myRecorder.state !== "inactive") && !isRecognizing) { window.__swReloaded = true; location.reload(); }
+      });
       window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
     }
 

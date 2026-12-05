@@ -172,6 +172,27 @@
     .mushaf-dl{margin-top:8px;font-size:.9rem;font-weight:700;color:#334155;line-height:1.8;}
     .mushaf-dl progress{width:100%;height:16px;}
     .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+    .tl-nav{display:flex;gap:6px;margin:0 0 8px}
+    .tl-nav a{flex:1;text-align:center;text-decoration:none;background:#fff;border:2px solid #10b981;color:#047857;border-radius:12px;padding:8px 6px;font-weight:800;font-size:.95rem;min-height:44px;display:flex;align-items:center;justify-content:center}
+    #tilawaCard2 .tl-rec{display:flex;gap:6px;margin-bottom:8px}
+    #tilawaCard2 .tl-rec button{flex:1;min-height:46px;border-radius:12px;border:2px solid #10b981;background:#fff;color:#047857;font:inherit;font-weight:800;padding:4px 6px;cursor:pointer}
+    #tilawaCard2 .tl-rec button.on{background:#047857;color:#fff}
+    #tilawaCard2 .tl-ctl{display:flex;gap:6px;align-items:center;justify-content:center;margin:8px 0}
+    #tilawaCard2 .tl-ctl button,#tilawaCard2 .tl-row button{min-height:44px;min-width:44px;border-radius:12px;border:2px solid #0284c7;background:#fff;color:#0369a1;font:inherit;font-weight:800;padding:4px 10px;cursor:pointer}
+    #tilawaCard2 .tl-ctl button.big{background:#0284c7;color:#fff;flex:1}
+    #tilawaCard2 input[type=range]{width:100%}
+    #tilawaCard2 .tl-time{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;color:#475569}
+    #tilawaCard2 .tl-list{max-height:280px;overflow-y:auto;border:2px solid #e2e8f0;border-radius:12px;margin-top:8px}
+    #tilawaCard2 .tl-item{display:flex;align-items:center;gap:6px;width:100%;text-align:right;background:#fff;border:0;border-bottom:1px solid #f1f5f9;padding:8px 10px;min-height:44px;font:inherit;font-weight:700;cursor:pointer;color:#0f172a}
+    #tilawaCard2 .tl-item.cur{background:#dcfce7}
+    #tilawaCard2 .tl-item .n{width:2.2em;color:#64748b}
+    #tilawaCard2 .tl-item .nm{flex:1}
+    #tilawaCard2 .tl-item .sz{font-size:.78rem;color:#64748b;white-space:nowrap}
+    #tilawaCard2 .tl-box{background:#f0f9ff;border:2px solid #bae6fd;border-radius:12px;padding:8px 10px;margin-top:8px;font-weight:700;font-size:.92rem;line-height:1.7}
+    #tilawaCard2 .tl-bar{height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin:6px 0}
+    #tilawaCard2 .tl-bar i{display:block;height:100%;width:0;background:#10b981}
+    #tilawaCard2 .tl-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+    #tilawaCard2 .tl-row button.dl{background:#f59e0b;border-color:#d97706;color:#fff;flex:1}
   </style>
 </head>
 <body>
@@ -189,7 +210,7 @@
             </svg>
           </div>
           <div>
-            <h1 class="app-title">معلم نبض <span id="titleVersion" style="font-size:0.6em;font-weight:600;opacity:0.9;white-space:nowrap;">v1.2.0</span></h1>
+            <h1 class="app-title">معلم نبض <span id="titleVersion" style="font-size:0.6em;font-weight:600;opacity:0.9;white-space:nowrap;">v1.5.0</span></h1>
           </div>
         </div>
       </div>
@@ -203,6 +224,7 @@
 
     <div id="downloadHint" class="status-pill" style="display:none;margin:8px 0;text-align:center;">⬇️ التحميل في قسم الإعدادات تحت نص الصفحة</div>
 
+    <nav class="tl-nav" aria-label="تنقّل"><a href="#pageCard">📖 المصحف</a><a href="#tilawaCard2">🎧 التلاوة</a></nav>
     <section class="card" id="controlsCard">
       <h2 class="card-header-title">🎙️ التسميع الصوتي والتحكم الكامل</h2>
       <div id="tilawaNote" style="font-size:0.85rem;margin:6px 0;opacity:0.9;">🎧 التلاوة بصوت الشيخ محمد صديق المنشاوي (مرتّل)، آية آية، وتحتاج اتصالاً بالإنترنت. الخط ونص المصحف يعملان بدون إنترنت بعد تحميل المصحف مرة واحدة.</div>
@@ -240,6 +262,39 @@
       </div>
       <div class="mushaf-dl" id="mushafDl"></div>
       <div class="mushaf-dl" style="font-size:.78rem;font-weight:600;color:#64748b;">الصور: مصحف المدينة النبوية (الطبعة القديمة، ١٥ سطراً) من خطوط مجمع الملك فهد لطباعة المصحف الشريف، بتوليد quran.com الرسمي (quran/quran.com-images). النص المستعمل في التسميع من مشروع تنزيل.</div>
+    </section>
+
+    <section class="card" id="tilawaCard2">
+      <h2 class="card-header-title">🎧 التلاوة</h2>
+      <div class="tl-rec" id="tlRec">
+        <button type="button" data-r="khalid">الشيخ خالد الجليل</button>
+        <button type="button" data-r="minshawi">الشيخ المنشاوي (مرتّل)</button>
+      </div>
+      <div style="font-weight:800" id="tlNow">اختر سورة</div>
+      <audio id="tlAudio" preload="none"></audio>
+      <input type="range" id="tlSeek" min="0" max="1000" value="0" aria-label="شريط التقدم" />
+      <div class="tl-time"><span id="tlCur">٠:٠٠</span><span id="tlDur">٠:٠٠</span></div>
+      <div class="tl-ctl">
+        <button type="button" id="tlPrev" aria-label="السورة السابقة">⏮ السابقة</button>
+        <button type="button" class="big" id="tlPlay">▶ تشغيل</button>
+        <button type="button" id="tlNext" aria-label="السورة التالية">التالية ⏭</button>
+      </div>
+      <div class="tl-box" id="tlMsg">اختر قارئاً وسورة ثم اضغط تشغيل. بدون تنزيل، التلاوة تحتاج إنترنت.</div>
+      <div class="tl-list" id="tlList"></div>
+      <div class="tl-box">
+        <div id="tlDlInfo"></div>
+        <div class="tl-bar"><i id="tlDlBar"></i></div>
+        <div class="tl-row">
+          <button type="button" class="dl" id="tlDlAll">⬇️ نزّل التلاوة كلها</button>
+          <button type="button" id="tlDlCancel" style="display:none">⏹ إيقاف التنزيل</button>
+        </div>
+        <div class="tl-row">
+          <button type="button" id="tlDlOne">⬇️ نزّل السورة دي</button>
+          <button type="button" id="tlDelOne">🗑 احذف تنزيل السورة</button>
+          <button type="button" id="tlDelAll">🗑 امسح تنزيلات القارئ</button>
+        </div>
+      </div>
+      <div style="font-size:.78rem;font-weight:600;color:#64748b;margin-top:6px">المصدر: mp3quran.net. كل قارئ يُحفظ منفصلاً على جهازك.</div>
     </section>
 
     <section class="card" id="settingsCard">
@@ -342,7 +397,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v1.2.0";
+    const APP_VERSION = "v1.5.0";
     const QURAN_SOURCE_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
     const STORAGE_KEY_QURAN = "moallem_nabd_quran_v1";
     const STORAGE_KEY_PAGE = "moallem_nabd_last_page_v1";
@@ -1179,6 +1234,186 @@ ${listText}
     document.getElementById("pauseBtn").addEventListener("click", pauseProgram);
     document.getElementById("stopAllBtn").addEventListener("click", () => stopAll(true));
     document.getElementById("shareWhatsAppBtn").addEventListener("click", shareOnWhatsApp);
+
+    const TL_DATA={"names": ["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدّخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الإنفطار", "المطففين", "الإنشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"], "khalid": [890017, 149045027, 89470274, 91339700, 70018787, 77117598, 84800734, 32541631, 64252190, 26196990, 47227018, 48995619, 20740124, 17347539, 13877642, 29096797, 36570965, 43407839, 25741205, 30052023, 30097822, 31152325, 27581920, 30940427, 23980779, 32462631, 26935137, 34715845, 17032418, 19573390, 13272642, 10351757, 33410567, 22010289, 19374023, 19428549, 21560804, 19382166, 33279527, 30137308, 21917522, 21659222, 23162001, 8717948, 12541655, 15425579, 14317749, 13711514, 9147409, 12507155, 8785677, 8035834, 9052729, 9143636, 11239505, 13273289, 10750610, 11250797, 11230093, 9905394, 5919286, 4996438, 5173252, 6395780, 7657796, 6671001, 8666535, 7807001, 7612034, 6964413, 5316783, 6472247, 5233444, 7768776, 5188293, 7274730, 5719313, 6022741, 6756898, 4908659, 2827880, 3804010, 5642836, 3260464, 3783317, 1946388, 1941369, 2718155, 4205238, 2354516, 1581500, 2145118, 1164590, 834825, 937004, 1807825, 886862, 3082407, 997206, 1022285, 1338890, 811005, 560842, 996576, 666799, 648602, 894388, 418544, 745181, 698143, 768994, 508818, 646112, 819140], "minshawi": [840426, 131473974, 83325503, 82724895, 64577947, 64035432, 69929911, 28529382, 51989420, 41665833, 46037684, 43226075, 18473700, 17897334, 13727773, 35682751, 30735368, 33646454, 20252532, 26035413, 27530463, 26544492, 22634074, 28033260, 17313449, 25874513, 23499241, 28401486, 19915667, 16540639, 10147533, 7180865, 26528193, 17280840, 16005229, 15251650, 20070308, 15996030, 24110299, 23012735, 15537539, 16217978, 16391015, 6905430, 9323325, 11563583, 10336037, 11577791, 7510218, 7139893, 7016191, 6022263, 10005641, 7258591, 8522920, 10043875, 13671757, 9535235, 9143599, 7531958, 4259744, 3354868, 3651205, 4587432, 6005561, 5879758, 6673458, 6851929, 6305240, 5293781, 5323444, 6033145, 4355885, 6000140, 3773245, 6388412, 5058890, 5057630, 4757539, 3789120, 2649351, 2072152, 4553999, 2853319, 2878809, 1689715, 1868181, 2417390, 3654121, 2108092, 1594840, 2060443, 1127976, 720470, 912307, 1808415, 790683, 2475902, 1008865, 1070721, 1022238, 807409, 447538, 909807, 615138, 551192, 682851, 350160, 742205, 541997, 587139, 311705, 488500, 624333]};
+    /* ===== التلاوة (mp3quran.net) ===== */
+    (function () {
+      const R = {
+        khalid: { name: "الشيخ خالد الجليل", base: "https://cdn.mp3quran.net/audio/khalid-jalil/r1/", cache: "moallem-nabd-tilawa-khalid", sizes: TL_DATA.khalid },
+        minshawi: { name: "الشيخ المنشاوي (مرتّل)", base: "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/", cache: "moallem-nabd-tilawa-minshawi", sizes: TL_DATA.minshawi }
+      };
+      const $ = (id) => document.getElementById(id);
+      const au = $("tlAudio");
+      const AR = "٠١٢٣٤٥٦٧٨٩";
+      const ar = (n) => String(n).replace(/\d/g, (d) => AR[d]);
+      const MB = (b) => b >= 1073741824 ? ar((b / 1073741824).toFixed(2)) + " جيجا" : b >= 1048576 ? ar(Math.round(b / 1048576)) + " ميجا" : ar(Math.round(b / 1024)) + " كيلو";
+      const pad = (n) => String(n).padStart(3, "0");
+      let st = { r: "khalid", s: 1 };
+      try { const x = JSON.parse(localStorage.getItem("moallem_tilawa2") || "{}"); if (R[x.r]) st.r = x.r; if (x.s >= 1 && x.s <= 114) st.s = x.s; } catch (e) {}
+      let have = new Set(), curUrl = null, dl = null, wantPlay = false;
+      const save = () => { try { localStorage.setItem("moallem_tilawa2", JSON.stringify(st)); } catch (e) {} };
+      const msg = (t) => { $("tlMsg").textContent = t; };
+      const url = (r, s) => R[r].base + pad(s) + ".mp3";
+      const fmt = (t) => { if (!isFinite(t)) t = 0; t = Math.floor(t); return ar(Math.floor(t / 60)) + ":" + ar(String(t % 60).padStart(2, "0")); };
+      const hasCache = "caches" in window;
+
+      async function refreshHave() {
+        have = new Set();
+        if (!hasCache) return;
+        try {
+          const c = await caches.open(R[st.r].cache);
+          const ks = await c.keys();
+          ks.forEach((k) => { const m = k.url.match(/\/(\d{3})\.mp3$/); if (m) have.add(+m[1]); });
+        } catch (e) {}
+      }
+      function sumHave() { let b = 0; have.forEach((s) => (b += R[st.r].sizes[s - 1])); return b; }
+      function total() { return R[st.r].sizes.reduce((a, b) => a + b, 0); }
+      function renderList() {
+        const l = $("tlList"); l.innerHTML = "";
+        TL_DATA.names.forEach((nm, i) => {
+          const s = i + 1, b = document.createElement("button");
+          b.type = "button"; b.className = "tl-item" + (s === st.s ? " cur" : "");
+          b.innerHTML = '<span class="n"></span><span class="nm"></span><span class="sz"></span>';
+          b.children[0].textContent = ar(s); b.children[1].textContent = nm;
+          b.children[2].textContent = (have.has(s) ? "✅ " : "") + MB(R[st.r].sizes[i]);
+          b.addEventListener("click", () => { choose(s, true); });
+          l.appendChild(b);
+        });
+      }
+      function renderInfo() {
+        $("tlDlInfo").textContent = "تنزيلات " + R[st.r].name + ": " + ar(have.size) + " من ١١٤ سورة (" + MB(sumHave()) + " من " + MB(total()) + ")";
+        $("tlDlBar").style.width = Math.round((sumHave() / total()) * 100) + "%";
+        $("tlDlAll").textContent = have.size ? "⬇️ كمّل تنزيل التلاوة" : "⬇️ نزّل التلاوة كلها (" + MB(total()) + ")";
+      }
+      function renderTop() {
+        document.querySelectorAll("#tlRec button").forEach((b) => b.classList.toggle("on", b.dataset.r === st.r));
+        $("tlNow").textContent = "سورة " + TL_DATA.names[st.s - 1] + " · " + R[st.r].name;
+        $("tlPlay").textContent = au.paused ? "▶ تشغيل" : "⏸ إيقاف";
+        $("tlDlOne").textContent = have.has(st.s) ? "✅ السورة منزّلة" : "⬇️ نزّل السورة دي (" + MB(R[st.r].sizes[st.s - 1]) + ")";
+        if ("mediaSession" in navigator) {
+          try { navigator.mediaSession.metadata = new MediaMetadata({ title: "سورة " + TL_DATA.names[st.s - 1], artist: R[st.r].name, album: "معلم نبض" }); } catch (e) {}
+        }
+      }
+      async function renderAll() { await refreshHave(); renderTop(); renderList(); renderInfo(); const c = document.querySelector("#tlList .cur"); if (c) $("tlList").scrollTop = c.offsetTop - 60; }
+
+      async function setSource() {
+        if (curUrl) { URL.revokeObjectURL(curUrl); curUrl = null; }
+        const r = st.r, s = st.s;
+        if (hasCache && have.has(s)) {
+          if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+            au.src = "./tilawa-local/" + r + "/" + pad(s) + ".mp3"; msg("بتشتغل من التنزيل (بدون إنترنت)."); return true;
+          }
+          try {
+            const c = await caches.open(R[r].cache);
+            const m = await c.match(url(r, s));
+            if (m) { const b = await m.blob(); if (b.size >= R[r].sizes[s - 1] * 0.99) { curUrl = URL.createObjectURL(b); au.src = curUrl; msg("بتشتغل من التنزيل (بدون إنترنت)."); return true; } }
+          } catch (e) {}
+        }
+        if (!navigator.onLine) { msg("السورة دي مش منزّلة ومفيش إنترنت. نزّلها وإنت متصل."); return false; }
+        au.src = url(r, s); msg("بتشتغل من الإنترنت…"); return true;
+      }
+      async function choose(s, play) {
+        st.s = s; save(); au.pause(); au.removeAttribute("src");
+        $("tlSeek").value = 0; $("tlCur").textContent = fmt(0); $("tlDur").textContent = fmt(0);
+        renderTop(); renderList();
+        if (play) await playNow();
+      }
+      async function playNow() {
+        try { if (typeof stopAll === "function") stopAll(true); } catch (e) {}
+        if (!au.src || au.dataset.k !== st.r + st.s) { const ok = await setSource(); if (!ok) { renderTop(); return; } au.dataset.k = st.r + st.s; }
+        try { await au.play(); } catch (e) { msg("تعذّر التشغيل. تأكد من الاتصال أو نزّل السورة."); }
+        renderTop();
+      }
+      $("tlPlay").addEventListener("click", () => { if (!au.paused) { au.pause(); renderTop(); } else playNow(); });
+      $("tlNext").addEventListener("click", () => { if (st.s < 114) choose(st.s + 1, !au.paused || wantPlay); else msg("دي آخر سورة."); });
+      $("tlPrev").addEventListener("click", () => { if (st.s > 1) choose(st.s - 1, !au.paused || wantPlay); else msg("دي أول سورة."); });
+      au.addEventListener("play", () => { wantPlay = true; renderTop(); });
+      au.addEventListener("pause", () => { wantPlay = false; renderTop(); });
+      au.addEventListener("ended", () => { if (st.s < 114) choose(st.s + 1, true); else { msg("خلصت التلاوة."); renderTop(); } });
+      au.addEventListener("error", () => { if (au.src) msg("حصلت مشكلة في الصوت. تأكد من الإنترنت."); });
+      au.addEventListener("loadedmetadata", () => { $("tlDur").textContent = fmt(au.duration); });
+      au.addEventListener("timeupdate", () => { if (au.duration) { $("tlSeek").value = Math.round((au.currentTime / au.duration) * 1000); } $("tlCur").textContent = fmt(au.currentTime); });
+      $("tlSeek").addEventListener("input", () => { if (au.duration) au.currentTime = (+$("tlSeek").value / 1000) * au.duration; });
+      if ("mediaSession" in navigator) {
+        try {
+          navigator.mediaSession.setActionHandler("play", () => { playNow(); });
+          navigator.mediaSession.setActionHandler("pause", () => { au.pause(); });
+          navigator.mediaSession.setActionHandler("nexttrack", () => { $("tlNext").click(); });
+          navigator.mediaSession.setActionHandler("previoustrack", () => { $("tlPrev").click(); });
+        } catch (e) {}
+      }
+      document.querySelectorAll("#tlRec button").forEach((b) => b.addEventListener("click", async () => {
+        if (dl) { msg("وقّف التنزيل الأول قبل ما تغيّر القارئ."); return; }
+        const was = !au.paused; au.pause(); au.removeAttribute("src"); au.dataset.k = "";
+        st.r = b.dataset.r; save(); await renderAll(); if (was) playNow();
+      }));
+
+      /* التنزيل */
+      async function fetchOne(r, s) {
+        const c = await caches.open(R[r].cache), u = url(r, s), exp = R[r].sizes[s - 1];
+        const resp = await fetch(u);
+        if (!resp.ok || !resp.body) throw new Error("http " + resp.status);
+        const rd = resp.body.getReader(); let got = 0;
+        const stream = new ReadableStream({
+          async pull(ctl) {
+            if (dl && dl.cancel) { rd.cancel(); ctl.error(new Error("cancel")); return; }
+            const x = await rd.read();
+            if (x.done) { ctl.close(); return; }
+            got += x.value.length; if (dl) { dl.cur = got; progress(); } ctl.enqueue(x.value);
+          },
+          cancel() { rd.cancel(); }
+        });
+        await c.put(u, new Response(stream, { headers: { "content-type": "audio/mpeg" } }));
+        const chk = await c.match(u); const b = chk ? await chk.blob() : null;
+        if (!b || b.size < exp * 0.99) { await c.delete(u); throw new Error("incomplete"); }
+        have.add(s);
+      }
+      function progress() {
+        if (!dl) return;
+        const done = sumHave() + (dl.cur || 0);
+        $("tlDlBar").style.width = Math.min(100, Math.round((done / total()) * 100)) + "%";
+        $("tlDlInfo").textContent = "بينزّل " + R[dl.r].name + ": سورة " + TL_DATA.names[dl.s - 1] + " · " + ar(have.size) + " من ١١٤ · " + MB(done) + " من " + MB(total());
+      }
+      async function runDl(list, label) {
+        if (!hasCache) { msg("المتصفح ده مبيدعمش التخزين للتنزيل."); return; }
+        if (dl) return;
+        if (!navigator.onLine) { msg("مفيش إنترنت. اتصل ثم أعد المحاولة."); return; }
+        const r = st.r; const todo = list.filter((s) => !have.has(s));
+        if (!todo.length) { msg("كله منزّل بالفعل."); return; }
+        const need = todo.reduce((a, s) => a + R[r].sizes[s - 1], 0);
+        try {
+          if (navigator.storage && navigator.storage.estimate) {
+            const e = await navigator.storage.estimate(); const free = (e.quota || 0) - (e.usage || 0);
+            if (e.quota && free < need * 1.05) { msg("المساحة المتاحة (" + MB(free) + ") أقل من المطلوب (" + MB(need) + "). مش هينزل. فضّي مساحة أو نزّل سور أقل."); return; }
+          }
+        } catch (e) {}
+        if (!confirm(label + "\nالحجم: " + MB(need) + ". يفضّل واي فاي. تكمل؟")) return;
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+        dl = { r, s: 0, cur: 0, cancel: false }; $("tlDlCancel").style.display = ""; let fail = 0;
+        for (const s of todo) {
+          if (dl.cancel) break;
+          dl.s = s; dl.cur = 0; progress();
+          try { await fetchOne(r, s); } catch (e) { if (dl.cancel) break; fail++; if (!navigator.onLine) break; }
+        }
+        const was = dl; dl = null; $("tlDlCancel").style.display = "none";
+        await renderAll();
+        msg(was.cancel ? "اتوقف التنزيل. اللي نزل محفوظ، وتقدر تكمّل بعدين." : fail ? "فيه " + ar(fail) + " سورة ما نزلتش. اضغط «كمّل» تاني." : "تم التنزيل. دلوقتي تشتغل بدون إنترنت.");
+      }
+      $("tlDlAll").addEventListener("click", () => runDl(Array.from({ length: 114 }, (_, i) => i + 1), "تنزيل التلاوة كلها لـ" + R[st.r].name));
+      $("tlDlOne").addEventListener("click", () => runDl([st.s], "تنزيل سورة " + TL_DATA.names[st.s - 1]));
+      $("tlDlCancel").addEventListener("click", () => { if (dl) dl.cancel = true; });
+      $("tlDelOne").addEventListener("click", async () => {
+        if (dl || !hasCache) return;
+        const c = await caches.open(R[st.r].cache); await c.delete(url(st.r, st.s)); await renderAll(); msg("اتحذف تنزيل السورة.");
+      });
+      $("tlDelAll").addEventListener("click", async () => {
+        if (dl || !hasCache) return;
+        if (!confirm("تمسح كل تنزيلات " + R[st.r].name + "؟")) return;
+        au.pause(); au.removeAttribute("src"); au.dataset.k = ""; await caches.delete(R[st.r].cache); await renderAll(); msg("اتمسحت تنزيلات القارئ.");
+      });
+      window.addEventListener("online", () => { if (!dl) msg("الإنترنت رجع."); });
+      renderAll();
+    })();
 
     if ("serviceWorker" in navigator) {
       const hadController = !!navigator.serviceWorker.controller;

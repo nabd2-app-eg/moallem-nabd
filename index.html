@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="معلم نبض" />
+  <title>معلم نبض - لحفظ وتسميع القرآن الكريم</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #fffbeb 0%, #e0f2fe 50%, #fce7f3 100%);
+      --card-bg: #ffffff;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent-gold: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #e11d48;
+      --accent-purple: #8b5cf6;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --shadow-joy: 0 10px 25px -5px rgba(2, 132, 199, 0.16), 0 8px 10px -6px rgba(245, 158, 11, 0.14);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 44px;
+    }
+    .app-container { max-width: 940px; margin: 0 auto; padding: 14px; }
+    .top-banner {
+      background: linear-gradient(120deg, #0284c7 0%, #10b981 55%, #f59e0b 100%);
+      border-radius: 24px;
+      padding: 18px 20px;
+      color: #ffffff;
+      box-shadow: var(--shadow-joy);
+      margin-bottom: 16px;
+    }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand-identity { display: flex; align-items: center; gap: 14px; }
+    .mushaf-logo {
+      width: 72px; height: 72px;
+      background: linear-gradient(145deg, #fef3c7, #ffffff);
+      border: 3px solid #fde047;
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+    .app-title { font-size: 2.25rem; font-weight: 900; margin: 0; line-height: 1.15; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+    .app-subtitle { font-size: 0.98rem; font-weight: 700; margin: 4px 0 0; color: #fef9c3; }
+    .version-badge {
+      background: rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      padding: 6px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 800;
+    }
+    .datetime-bar {
+      margin-top: 14px; background: rgba(15, 23, 42, 0.26); border-radius: 16px;
+      padding: 10px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px; font-weight: 800; font-size: 0.95rem;
+    }
+    .dt-item { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.16); padding: 7px 12px; border-radius: 12px; }
+    .card {
+      background: var(--card-bg); border-radius: 20px; padding: 18px;
+      margin-bottom: 16px; box-shadow: var(--shadow-joy); border: 2px solid #f1f5f9;
+    }
+    .card-header-title { font-size: 1.15rem; font-weight: 800; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; color: var(--primary-dark); }
+    .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .control-box { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px; padding: 10px 12px; }
+    .control-box label { display: block; font-weight: 800; font-size: 0.88rem; margin-bottom: 6px; color: #334155; }
+    select, input[type="number"], input[type="range"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 2px solid #cbd5e1;
+      font-family: inherit; font-size: 1rem; font-weight: 700; background: #ffffff; color: var(--text-main);
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    button {
+      font-family: inherit; font-weight: 800; font-size: 0.96rem; border: none;
+      border-radius: 14px; padding: 12px 15px; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 8px; transition: transform 0.12s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-download { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
+    .btn-recite { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .btn-tts { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
+    .btn-pause { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; }
+    .btn-stop { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; }
+    .btn-whatsapp { background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .status-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; background: #fef3c7; border: 2px solid #fde047; border-radius: 14px;
+      padding: 10px 14px; margin-top: 12px; font-weight: 800;
+    }
+    .status-pill { background: #ffffff; color: #0f172a; padding: 5px 12px; border-radius: 999px; border: 1px solid #facc15; font-size: 0.9rem; }
+    .quran-page-box {
+      background: linear-gradient(180deg, #fffdf7 0%, #fefce8 100%);
+      border: 3px solid #f59e0b; border-radius: 22px; padding: 20px; line-height: 2.35;
+      font-size: 1.55rem; font-weight: 700; text-align: justify; color: #1e293b; min-height: 220px;
+    }
+    .page-meta-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 8px; background: #fef3c7; padding: 8px 14px; border-radius: 12px;
+      margin-bottom: 14px; font-size: 0.95rem; font-weight: 800; color: #92400e;
+    }
+    .ayah-span { display: inline; }
+    .ayah-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #0284c7; color: #fff; font-size: 0.85rem; font-weight: 800;
+      width: 28px; height: 28px; border-radius: 50%; margin: 0 4px; vertical-align: middle;
+    }
+    .live-box {
+      background: #f0f9ff; border: 2px dashed #0284c7; border-radius: 14px;
+      padding: 12px 14px; min-height: 64px; font-size: 1.08rem; font-weight: 700; color: #0369a1; margin-bottom: 12px;
+    }
+    .error-list { display: flex; flex-direction: column; gap: 10px; }
+    .error-item { background: #fff1f2; border-right: 5px solid #e11d48; border-radius: 12px; padding: 12px 14px; font-weight: 700; }
+    .error-item .expected { color: #047857; background: #d1fae5; padding: 2px 8px; border-radius: 6px; margin: 0 4px; }
+    .error-item .heard { color: #be123c; background: #ffe4e6; padding: 2px 8px; border-radius: 6px; margin: 0 4px; }
+    .success-banner { background: #ecfdf5; border: 2px solid #10b981; color: #065f46; border-radius: 14px; padding: 14px; font-weight: 800; text-align: center; }
+    .sources-box { background: linear-gradient(135deg, #eff6ff, #f5f3ff); border-radius: 18px; padding: 16px; border: 2px solid #c7d2fe; font-size: 0.94rem; line-height: 1.85; }
+    .copyright-card { background: linear-gradient(135deg, #0f172a, #1e293b); color: #f8fafc; border-radius: 20px; padding: 18px; margin-top: 16px; text-align: center; border: 2px solid #f59e0b; }
+    .copyright-card .dua { color: #fde047; font-size: 1.05rem; font-weight: 800; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="top-banner">
+      <div class="brand-row">
+        <div class="brand-identity">
+          <div class="mushaf-logo" aria-label="شعار المصحف الشريف">
+            <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 14C24 10 14 10 8 13V50C14 47 24 47 32 51V14Z" fill="#10b981" stroke="#047857" stroke-width="2.5"/>
+              <path d="M32 14C40 10 50 10 56 13V50C50 47 40 47 32 51V14Z" fill="#0284c7" stroke="#0369a1" stroke-width="2.5"/>
+              <path d="M13 18C18 16 25 16 29 18M13 25C18 23 25 23 29 25M13 32C18 30 25 30 29 32" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M35 18C39 16 46 16 51 18M35 25C39 23 46 23 51 25M35 32C39 30 46 30 51 32" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="32" cy="8" r="4" fill="#f59e0b"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="app-title">معلم نبض</h1>
+            <p class="app-subtitle">تطبيق حفظ وتسميع القرآن الكريم بصفحة كاملة — يعمل بدون نت مدى الحياة</p>
+          </div>
+        </div>
+        <span class="version-badge" id="appVersionBadge">الإصدار v1.2.0</span>
+      </div>
+
+      <div class="datetime-bar">
+        <div class="dt-item" id="hijriDateBox">📅 الهجري: جاري الضبط...</div>
+        <div class="dt-item" id="gregorianDateBox">🗓️ الميلادي: جاري الضبط...</div>
+        <div class="dt-item" id="egyptClockBox">🕒 توقيت مصر: جاري الضبط...</div>
+      </div>
+    </header>
+
+    <section class="card" id="settingsCard">
+      <h2 class="card-header-title">⚙️ إعدادات المصحف والتسميع (مشروع تنزيل — Tanzil)</h2>
+      <div class="controls-grid">
+        <div class="control-box">
+          <label for="pageSelect">📖 رقم الصفحة (1 إلى 604)</label>
+          <select id="pageSelect"></select>
+        </div>
+        <div class="control-box">
+          <label for="repeatCountInput">🔁 عدد مرات التسميع للصفحة</label>
+          <input type="number" id="repeatCountInput" min="1" max="50" value="1" />
+        </div>
+        <div class="control-box">
+          <label for="volumeSlider">🔊 مستوى صوت التسميع والقراءة</label>
+          <input type="range" id="volumeSlider" min="0.2" max="1" step="0.1" value="1" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-download" id="downloadQuranBtn" type="button">⬇️ تحميل القرآن كاملاً (بدون نت مدى الحياة)</button>
+        <button class="btn-secondary" id="prevPageBtn" type="button">⬅️ الصفحة السابقة</button>
+        <button class="btn-secondary" id="nextPageBtn" type="button">الصفحة التالية ➡️</button>
+      </div>
+      <div class="status-strip">
+        <span class="status-pill" id="offlineStatusPill">حالة المصحف: جاري الفحص...</span>
+        <span class="status-pill" id="repeatProgressPill">التسميع: 0 من 1</span>
+        <span class="status-pill" id="reciteStatePill">الحالة: جاهز</span>
+      </div>
+    </section>
+
+    <section class="card" id="controlsCard">
+      <h2 class="card-header-title">🎙️ التسميع الصوتي والتحكم الكامل</h2>
+      <div class="btn-row">
+        <button class="btn-recite" id="startReciteBtn" type="button">🎤 ابدأ التسميع بصوتك وتصحيح الخطأ</button>
+        <button class="btn-tts" id="readPageLoudBtn" type="button">🔊 اسمع الصفحة بصوت عالٍ</button>
+        <button class="btn-pause" id="pauseBtn" type="button">⏸️ إيقاف مؤقت</button>
+        <button class="btn-stop" id="stopAllBtn" type="button">⏹️ إيقاف تام</button>
+        <button class="btn-whatsapp" id="shareWhatsAppBtn" type="button">📲 إرسال التقرير بالواتساب</button>
+      </div>
+    </section>
+
+    <section class="card" id="pageCard">
+      <h2 class="card-header-title">📜 نص الصفحة الكاملة</h2>
+      <div class="page-meta-header">
+        <span id="pageTitleInfo">الصفحة رقم 1</span>
+        <span id="surahRangeInfo">السور والآيات</span>
+      </div>
+      <div class="quran-page-box" id="quranPageContainer">جاري تحميل نص الصفحة...</div>
+    </section>
+
+    <section class="card" id="errorsCard">
+      <h2 class="card-header-title">🩺 متابعة صوتك وتفاصيل الأخطاء</h2>
+      <div class="live-box" id="liveTranscriptBox">اضغط على "ابدأ التسميع بصوتك وتصحيح الخطأ" واقرأ الصفحة بصوت واضح. سيتم مقارنة تلاوتك تلقائياً وتوضيح أي خطأ بالتفصيل.</div>
+      <div id="errorsReportContainer"><div class="success-banner">لا توجد أخطاء مسجلة بعد — ابدأ التسميع لعرض التحليل التفصيلي.</div></div>
+    </section>
+
+    <section class="card" id="aboutAppCard">
+      <h2 class="card-header-title">🌟 نبذة عن تطبيق «معلم نبض»</h2>
+      <div style="line-height: 1.9; font-size: 0.96rem; color: #1e293b;">
+        <p style="margin: 0 0 8px;"><strong>«معلم نبض»</strong> هو تطبيق قرآني تفاعلي مجاني لوجه الله تعالى، صُمم ليكون معيناً عملياً لحفظ القرآن الكريم ومراجعته بصفحة كاملة على هاتفي <strong>أندرويد</strong> و<strong>آيفون</strong>، مع إمكانية العمل <strong>بدون إنترنت مدى الحياة</strong> بعد تحميل المصحف من <strong>مشروع تنزيل (Tanzil)</strong>.</p>
+        <p style="margin: 0;">يجمع التطبيق بين التسميع الصوتي وتفصيل الأخطاء، وتكرار التسميع، والقراءة بصوت عالٍ، والتحكم من أزرار الموبايل وأزرار الإيقاف، وسجل التسميع اليومي التلقائي مع النسخ الاحتياطي ومشاركة النتائج عبر <strong>واتساب</strong>، وعرض التاريخ الهجري والميلادي والساعة بتوقيت مصر.</p>
+      </div>
+    </section>
+
+    <section class="card" id="dailyLogCard">
+      <h2 class="card-header-title">📒 سجل التسميع اليومي التلقائي والنسخ الاحتياطي</h2>
+      <div class="btn-row" style="margin-bottom: 12px;">
+        <button class="btn-whatsapp" id="shareDailyLogBtn" type="button">📲 إرسال سجل اليوم بالواتساب</button>
+        <button class="btn-download" id="exportBackupBtn" type="button">💾 تصدير نسخة احتياطية</button>
+        <button class="btn-secondary" id="importBackupBtn" type="button">📥 استيراد نسخة احتياطية</button>
+        <button class="btn-secondary" id="clearDailyLogBtn" type="button">🗑️ تفريغ السجل</button>
+        <input type="file" id="importBackupFileInput" accept="application/json,.json" style="display:none;" />
+      </div>
+      <div style="overflow-x: auto;">
+        <table style="width:100%; border-collapse:collapse; text-align:right; font-size:0.95rem;">
+          <thead>
+            <tr style="background:#fef3c7; color:#92400e;">
+              <th style="padding:10px; border:1px solid #fde68a;">اليوم / التاريخ</th>
+              <th style="padding:10px; border:1px solid #fde68a;">الصفحة</th>
+              <th style="padding:10px; border:1px solid #fde68a;">مرات التسميع</th>
+              <th style="padding:10px; border:1px solid #fde68a;">الأخطاء</th>
+              <th style="padding:10px; border:1px solid #fde68a;">آخر تحديث (مصر)</th>
+            </tr>
+          </thead>
+          <tbody id="dailyLogTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="sourcesCard">
+      <h2 class="card-header-title">📚 المصادر الرسمية والموثوقة المعتمدة</h2>
+      <div class="sources-box">
+        <div><strong>1. المصدر الرئيسي للقرآن الكريم:</strong> مشروع تنزيل (<strong>Tanzil.net</strong>) — نص القرآن الكريم المعتمد، مع حفظ كامل المصحف محلياً على جهازك للعمل <strong>بدون إنترنت مدى الحياة</strong> بعد إتمام التحميل الأول.</div>
+        <div><strong>2. التاريخ والتوقيت:</strong> التوقيت الرسمي لجمهورية مصر العربية (<strong>Africa/Cairo</strong>) مع التاريخ الهجري والميلادي المحدث لحظياً.</div>
+        <div><strong>3. المشاركة:</strong> الإرسال المباشر عبر تطبيق <strong>واتساب (WhatsApp)</strong>.</div>
+      </div>
+    </section>
+
+    <footer class="copyright-card">
+      <div><strong>حقوق الملكية الفكرية محفوظة للمطور: م/ عبدالرحمن قطب الدبيس</strong></div>
+      <p class="dua">🤲 التطبيق مجاني بالكامل لوجه الله تعالى — نسألكم خالص الدعاء لـ م/ عبدالرحمن قطب الدبيس</p>
+      <div style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.75;">
+        <strong>الشروط والأحكام:</strong> يُستخدم هذا البرنامج مجاناً لخدمة كتاب الله وتيسير حفظه ومراجعته. يُمنع نسبه لغير صاحبه أو استخدامه في أي نشاط تجاري أو مخالف للشريعة، وتبقى حقوق الملكية الفكرية محفوظة لـ <strong>م/ عبدالرحمن قطب الدبيس</strong>.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const APP_VERSION = "v1.2.0";
+    const QURAN_SOURCE_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
+    const STORAGE_KEY_QURAN = "moallem_nabd_quran_v1";
+    const STORAGE_KEY_PAGE = "moallem_nabd_last_page_v1";
+    const STORAGE_KEY_DAILY_LOG = "moallem_nabd_daily_log_v1";
+
+    let quranData = null;
+    let currentPageNum = Number(localStorage.getItem(STORAGE_KEY_PAGE)) || 1;
+    let completedRepeats = 0;
+    let targetRepeats = 1;
+    let isPaused = false;
+    let isStopped = false;
+    let recognition = null;
+    let isRecognizing = false;
+    let accumulatedTranscript = "";
+    let lastErrorsList = [];
+
+    function updateEgyptClockAndDates() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("ar-EG", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+      const gregStr = now.toLocaleDateString("ar-EG", { timeZone: "Africa/Cairo", weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      let hijriStr = "";
+      try {
+        hijriStr = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { timeZone: "Africa/Cairo", weekday: "long", year: "numeric", month: "long", day: "numeric" }).format(now);
+      } catch (e) { hijriStr = "التقويم الهجري مضبوط على توقيت مصر"; }
+      document.getElementById("egyptClockBox").textContent = "🕒 توقيت مصر: " + timeStr;
+      document.getElementById("gregorianDateBox").textContent = "🗓️ الميلادي: " + gregStr;
+      document.getElementById("hijriDateBox").textContent = "📅 الهجري: " + hijriStr;
+    }
+    setInterval(updateEgyptClockAndDates, 1000);
+    updateEgyptClockAndDates();
+
+    const pageSelect = document.getElementById("pageSelect");
+    for (let p = 1; p <= 604; p++) {
+      const opt = document.createElement("option");
+      opt.value = p;
+      opt.textContent = "صفحة " + p;
+      if (p === currentPageNum) opt.selected = true;
+      pageSelect.appendChild(opt);
+    }
+
+    function updateRepeatBadge() {
+      targetRepeats = Math.max(1, Number(document.getElementById("repeatCountInput").value) || 1);
+      document.getElementById("repeatProgressPill").textContent = "التسميع: " + completedRepeats + " من " + targetRepeats;
+    }
+    document.getElementById("repeatCountInput").addEventListener("change", updateRepeatBadge);
+    updateRepeatBadge();
+
+    const SAMPLE_PAGE_1 = {
+      pageNumber: 1,
+      surahs: ["الفاتحة"],
+      ayahs: [
+        { surah: "الفاتحة", numberInSurah: 1, text: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" },
+        { surah: "الفاتحة", numberInSurah: 2, text: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ" },
+        { surah: "الفاتحة", numberInSurah: 3, text: "الرَّحْمَٰنِ الرَّحِيمِ" },
+        { surah: "الفاتحة", numberInSurah: 4, text: "مَالِكِ يَوْمِ الدِّينِ" },
+        { surah: "الفاتحة", numberInSurah: 5, text: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ" },
+        { surah: "الفاتحة", numberInSurah: 6, text: "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ" },
+        { surah: "الفاتحة", numberInSurah: 7, text: "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ" }
+      ]
+    };
+
+    function buildPagesFromSurahs(surahsList) {
+      const pagesMap = {};
+      for (let i = 1; i <= 604; i++) pagesMap[i] = { pageNumber: i, surahsSet: new Set(), ayahs: [] };
+      surahsList.forEach((surah) => {
+        surah.ayahs.forEach((ayah) => {
+          const p = ayah.page;
+          if (pagesMap[p]) {
+            pagesMap[p].surahsSet.add(surah.name);
+            pagesMap[p].ayahs.push({ surah: surah.name, numberInSurah: ayah.numberInSurah, text: ayah.text });
+          }
+        });
+      });
+      return Object.values(pagesMap).map((item) => ({ pageNumber: item.pageNumber, surahs: Array.from(item.surahsSet), ayahs: item.ayahs }));
+    }
+
+    async function downloadFullQuran() {
+      const btn = document.getElementById("downloadQuranBtn");
+      const pill = document.getElementById("offlineStatusPill");
+      btn.disabled = true;
+      pill.textContent = "جاري تحميل القرآن كاملاً من مشروع تنزيل...";
+      try {
+        const res = await fetch(QURAN_SOURCE_URL);
+        if (!res.ok) throw new Error("Network error");
+        const json = await res.json();
+        if (!json || !json.data || !Array.isArray(json.data.surahs)) throw new Error("Invalid data");
+        const pages = buildPagesFromSurahs(json.data.surahs);
+        quranData = pages;
+        localStorage.setItem(STORAGE_KEY_QURAN, JSON.stringify(pages));
+        pill.textContent = "حالة المصحف: محفوظ بالكامل (بدون نت مدى الحياة) ✅";
+        renderPage(currentPageNum);
+      } catch (err) {
+        pill.textContent = "تعذر التحميل الآن — تأكد من الاتصال بالإنترنت مرة واحدة للتحميل الكامل.";
+      } finally { btn.disabled = false; }
+    }
+    document.getElementById("downloadQuranBtn").addEventListener("click", downloadFullQuran);
+
+    function loadSavedQuran() {
+      const pill = document.getElementById("offlineStatusPill");
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_QURAN);
+        if (raw) {
+          quranData = JSON.parse(raw);
+          pill.textContent = "حالة المصحف: جاهز بدون نت مدى الحياة ✅";
+          return;
+        }
+      } catch (e) {}
+      pill.textContent = "حالة المصحف: اضغط تحميل القرآن كاملاً للعمل بدون نت";
+    }
+
+    function getPageObject(pageNum) {
+      if (quranData && quranData[pageNum - 1]) return quranData[pageNum - 1];
+      if (pageNum === 1) return SAMPLE_PAGE_1;
+      return {
+        pageNumber: pageNum,
+        surahs: ["المصحف الشريف"],
+        ayahs: [{ surah: "المصحف الشريف", numberInSurah: 1, text: "اضغط زر (تحميل القرآن كاملاً) مرة واحدة لتحميل جميع صفحات المصحف (1 إلى 604) وحفظها للعمل بدون إنترنت." }]
+      };
+    }
+
+    function renderPage(pageNum) {
+      currentPageNum = Math.min(604, Math.max(1, Number(pageNum) || 1));
+      localStorage.setItem(STORAGE_KEY_PAGE, String(currentPageNum));
+      pageSelect.value = String(currentPageNum);
+      const pageObj = getPageObject(currentPageNum);
+      document.getElementById("pageTitleInfo").textContent = "الصفحة رقم " + pageObj.pageNumber + " من 604";
+      document.getElementById("surahRangeInfo").textContent = "السور: " + (pageObj.surahs.join(" - ") || "القرآن الكريم");
+      const container = document.getElementById("quranPageContainer");
+      container.innerHTML = "";
+      pageObj.ayahs.forEach((ayah) => {
+        const span = document.createElement("span");
+        span.className = "ayah-span";
+        span.textContent = ayah.text + " ";
+        const badge = document.createElement("span");
+        badge.className = "ayah-num";
+        badge.title = "سورة " + ayah.surah + " - آية " + ayah.numberInSurah;
+        badge.textContent = ayah.numberInSurah;
+        container.appendChild(span);
+        container.appendChild(badge);
+        container.appendChild(document.createTextNode(" "));
+      });
+    }
+
+    pageSelect.addEventListener("change", (e) => renderPage(e.target.value));
+    document.getElementById("prevPageBtn").addEventListener("click", () => renderPage(currentPageNum - 1));
+    document.getElementById("nextPageBtn").addEventListener("click", () => renderPage(currentPageNum + 1));
+
+    function normalizeArabic(text) {
+      return (text || "")
+        .replace(/[ً-ٰٟۖ-ۭ]/g, "")
+        .replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه")
+        .replace(/[^ء-ي\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function analyzeRecitation(spokenText) {
+      const pageObj = getPageObject(currentPageNum);
+      const expectedFull = pageObj.ayahs.map((a) => a.text).join(" ");
+      const expectedWords = normalizeArabic(expectedFull).split(" ").filter(Boolean);
+      const heardWords = normalizeArabic(spokenText).split(" ").filter(Boolean);
+      const errors = [];
+      for (let i = 0; i < heardWords.length; i++) {
+        const expWord = expectedWords[i] || "(زيادة كلمة)";
+        const hrdWord = heardWords[i];
+        if (expWord !== hrdWord) {
+          errors.push({
+            position: i + 1,
+            expected: expWord,
+            heard: hrdWord,
+            reason: i >= expectedWords.length ? "نطق كلمة إضافية غير موجودة في موضعها بالصفحة" : "اختلاف نطق الكلمة عن النص المعتمد في المصحف"
+          });
+        }
+      }
+      lastErrorsList = errors;
+      renderErrorsReport(errors, expectedWords.length, heardWords.length);
+    }
+
+    function renderErrorsReport(errors, totalExpected, totalHeard) {
+      const box = document.getElementById("errorsReportContainer");
+      if (!totalHeard) {
+        box.innerHTML = `<div class="success-banner">لم يتم التقاط كلمات بعد — تأكد من منح صلاحية الميكروفون والتحدث بصوت واضح.</div>`;
+        return;
+      }
+      if (errors.length === 0) {
+        completedRepeats = Math.min(targetRepeats, completedRepeats + 1);
+        updateRepeatBadge();
+        recordDailyRecitationEntry(currentPageNum, 1, 0);
+        box.innerHTML = `<div class="success-banner">🎉 ما شاء الله! تلاوة صحيحة مطابقة للكلمات المسمّعة (${totalHeard} كلمة). تم احتساب جولة تسميع ناجحة وتسجيلها في السجل اليومي!</div>`;
+        return;
+      }
+      recordDailyRecitationEntry(currentPageNum, 0, errors.length);
+      let html = `<div style="font-weight:800; color:#be123c; margin-bottom:8px;">⚠️ تم رصد ${errors.length} ملاحظة/خطأ أثناء التسميع (المسموع: ${totalHeard} كلمة):</div><div class="error-list">`;
+      errors.forEach((err) => {
+        html += `<div class="error-item"><div>الكلمة رقم <strong>#${err.position}</strong> — ${err.reason}</div><div style="margin-top:6px;">الصحيح في المصحف: <span class="expected">${err.expected}</span> الذي نطقته: <span class="heard">${err.heard}</span></div></div>`;
+      });
+      html += `</div>`;
+      box.innerHTML = html;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    function startRecitation() {
+      isStopped = false; isPaused = false; accumulatedTranscript = "";
+      document.getElementById("liveTranscriptBox").textContent = "جاري الاستماع لتلاوتك الآن...";
+      document.getElementById("reciteStatePill").textContent = "الحالة: جاري التسميع 🎤";
+      if (!SpeechRecognition) {
+        document.getElementById("liveTranscriptBox").textContent = "متصفحك لا يدعم التعرف المباشر على الصوت عبر Web Speech API. جرّب متصفح Chrome أو Safari الحديث مع السماح بالميكروفون.";
+        return;
+      }
+      if (recognition) { try { recognition.abort(); } catch (e) {} }
+      recognition = new SpeechRecognition();
+      recognition.lang = "ar-SA"; recognition.continuous = true; recognition.interimResults = true;
+      recognition.onstart = () => { isRecognizing = true; };
+      recognition.onresult = (event) => {
+        if (isPaused || isStopped) return;
+        let finalPart = ""; let interimPart = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalPart += transcript + " ";
+          else interimPart += transcript + " ";
+        }
+        if (finalPart) { accumulatedTranscript += finalPart; analyzeRecitation(accumulatedTranscript); }
+        document.getElementById("liveTranscriptBox").textContent = (accumulatedTranscript + interimPart).trim() || "جاري الاستماع...";
+      };
+      recognition.onerror = (event) => {
+        if (event.error !== "no-speech" && event.error !== "aborted") {
+          document.getElementById("reciteStatePill").textContent = "الحالة: تنبيه صوتي (" + event.error + ")";
+        }
+      };
+      recognition.onend = () => {
+        isRecognizing = false;
+        if (!isStopped && !isPaused) { try { recognition.start(); } catch (e) {} }
+      };
+      try { recognition.start(); setupMediaSession(); } catch (e) {}
+    }
+
+    function getLoudVolume() { return Math.min(1, Math.max(0.2, Number(document.getElementById("volumeSlider").value) || 1)); }
+
+    function readPageLoud() {
+      if (!("speechSynthesis" in window)) { alert("ميزة النطق الصوتي غير مدعومة في هذا المتصفح."); return; }
+      stopAll(false); isStopped = false; isPaused = false;
+      const pageObj = getPageObject(currentPageNum);
+      const fullText = pageObj.ayahs.map((a) => a.text).join(" . ");
+      const repeatsNeeded = Math.max(1, Number(document.getElementById("repeatCountInput").value) || 1);
+      document.getElementById("reciteStatePill").textContent = "الحالة: قراءة بصوت عالٍ 🔊";
+      setupMediaSession();
+      let count = 0;
+      function speakOnce() {
+        if (isStopped || count >= repeatsNeeded) {
+          document.getElementById("reciteStatePill").textContent = "الحالة: انتهت القراءة ✅";
+          return;
+        }
+        count++; completedRepeats = count; updateRepeatBadge();
+        const utter = new SpeechSynthesisUtterance(fullText);
+        utter.lang = "ar-SA"; utter.rate = 0.92; utter.pitch = 1.0; utter.volume = getLoudVolume();
+        utter.onend = () => { if (!isStopped) setTimeout(speakOnce, 450); };
+        window.speechSynthesis.speak(utter);
+      }
+      speakOnce();
+    }
+
+    function pauseProgram() {
+      isPaused = !isPaused;
+      if (isPaused) {
+        if ("speechSynthesis" in window) window.speechSynthesis.pause();
+        if (recognition && isRecognizing) { try { recognition.stop(); } catch (e) {} }
+        document.getElementById("reciteStatePill").textContent = "الحالة: متوقف مؤقتاً ⏸️";
+        document.getElementById("pauseBtn").textContent = "▶️ استئناف";
+      } else {
+        if ("speechSynthesis" in window) window.speechSynthesis.resume();
+        document.getElementById("reciteStatePill").textContent = "الحالة: مستمر ▶️";
+        document.getElementById("pauseBtn").textContent = "⏸️ إيقاف مؤقت";
+        if (!isStopped) startRecitation();
+      }
+    }
+
+    function stopAll(updateLabel = true) {
+      isStopped = true; isPaused = false;
+      document.getElementById("pauseBtn").textContent = "⏸️ إيقاف مؤقت";
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (recognition) { try { recognition.abort(); } catch (e) {} }
+      if (updateLabel) document.getElementById("reciteStatePill").textContent = "الحالة: متوقف تماماً ⏹️";
+    }
+
+    function setupMediaSession() {
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: "معلم نبض - صفحة " + currentPageNum,
+          artist: "م/ عبدالرحمن قطب الدبيس - مشروع تنزيل",
+          album: "حفظ القرآن الكريم"
+        });
+        navigator.mediaSession.setActionHandler("play", () => { if (isPaused) pauseProgram(); else readPageLoud(); });
+        navigator.mediaSession.setActionHandler("pause", () => { if (!isPaused) pauseProgram(); });
+        navigator.mediaSession.setActionHandler("stop", () => { stopAll(true); });
+      }
+    }
+
+    function shareOnWhatsApp() {
+      const pageObj = getPageObject(currentPageNum);
+      const errText = lastErrorsList.length === 0 ? "لا توجد أخطاء مسجلة." : lastErrorsList.map((e, idx) => `${idx + 1}) كلمة (#${e.position}): الصحيح "${e.expected}" | المنطوق "${e.heard}"`).join("
+");
+      const msg = `📖 *تطبيق معلم نبض* (${APP_VERSION})
+الصفحة: *${pageObj.pageNumber}* (${pageObj.surahs.join(" - ")})
+عدد مرات التسميع: *${completedRepeats} من ${targetRepeats}*
+تفاصيل التسميع والأخطاء:
+${errText}
+
+المصدر: مشروع تنزيل (Tanzil)
+حقوق الملكية: م/ عبدالرحمن قطب الدبيس (مجاني لوجه الله تعالى)`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
+    }
+
+    function getEgyptDateKey() { return new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }); }
+    function getEgyptTimeShort() { return new Date().toLocaleTimeString("ar-EG", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: true }); }
+    function loadDailyLogs() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_DAILY_LOG) || "[]"); } catch (e) { return []; } }
+    function saveDailyLogs(logs) { try { localStorage.setItem(STORAGE_KEY_DAILY_LOG, JSON.stringify(logs)); } catch (e) {} }
+
+    function recordDailyRecitationEntry(pageNum, repeatsDone, errorsCount) {
+      const logs = loadDailyLogs();
+      const dateKey = getEgyptDateKey();
+      const timeStr = getEgyptTimeShort();
+      const existingIndex = logs.findIndex((item) => item.dateKey === dateKey && Number(item.page) === Number(pageNum));
+      if (existingIndex >= 0) {
+        logs[existingIndex].repeats = Number(logs[existingIndex].repeats || 0) + Number(repeatsDone || 0);
+        logs[existingIndex].errorsCount = Number(errorsCount || 0);
+        logs[existingIndex].lastTime = timeStr;
+      } else {
+        logs.unshift({ dateKey, page: Number(pageNum), repeats: Number(repeatsDone || 0), errorsCount: Number(errorsCount || 0), lastTime: timeStr });
+      }
+      saveDailyLogs(logs);
+      renderDailyLogsTable();
+    }
+
+    function renderDailyLogsTable() {
+      const tbody = document.getElementById("dailyLogTableBody");
+      if (!tbody) return;
+      const logs = loadDailyLogs();
+      if (logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="padding:12px; text-align:center; color:#64748b;">سيتم تسجيل جلسات التسميع اليومية تلقائياً هنا.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = logs.map((item, idx) => `<tr style="background:${idx % 2 === 0 ? "#ffffff" : "#f8fafc"};"><td style="padding:9px; border:1px solid #e2e8f0; font-weight:700;">${item.dateKey}</td><td style="padding:9px; border:1px solid #e2e8f0; font-weight:800; color:#0284c7;">صفحة ${item.page}</td><td style="padding:9px; border:1px solid #e2e8f0; font-weight:800; color:#059669;">${item.repeats}</td><td style="padding:9px; border:1px solid #e2e8f0; font-weight:800; color:${item.errorsCount > 0 ? "#e11d48" : "#047857"};">${item.errorsCount}</td><td style="padding:9px; border:1px solid #e2e8f0;">${item.lastTime}</td></tr>`).join("");
+    }
+
+    document.getElementById("shareDailyLogBtn").addEventListener("click", () => {
+      const logs = loadDailyLogs();
+      const todayKey = getEgyptDateKey();
+      const todayItems = logs.filter((x) => x.dateKey === todayKey);
+      const listText = todayItems.length === 0 ? "لا يوجد تسميع مسجل اليوم بعد." : todayItems.map((item, i) => `${i + 1}) صفحة *${item.page}* — مرات التسميع: *${item.repeats}* — الأخطاء: *${item.errorsCount}* (${item.lastTime})`).join("
+");
+      const text = `📒 *سجل التسميع اليومي — تطبيق معلم نبض* (${APP_VERSION})
+التاريخ: *${todayKey}* (توقيت مصر)
+
+${listText}
+
+المصدر: مشروع تنزيل (Tanzil)
+حقوق الملكية: م/ عبدالرحمن قطب الدبيس (مجاني لوجه الله تعالى)`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+    });
+
+    document.getElementById("exportBackupBtn").addEventListener("click", () => {
+      const backupPayload = {
+        appName: "معلم نبض",
+        version: APP_VERSION,
+        developer: "م/ عبدالرحمن قطب الدبيس",
+        source: "مشروع تنزيل (Tanzil.net) - توقيت مصر",
+        exportedAtEgypt: new Date().toLocaleString("ar-EG", { timeZone: "Africa/Cairo" }),
+        lastPage: currentPageNum,
+        dailyLogs: loadDailyLogs()
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `moallem-nabd-backup-${getEgyptDateKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    const fileInput = document.getElementById("importBackupFileInput");
+    document.getElementById("importBackupBtn").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || "{}"));
+          if (!Array.isArray(parsed.dailyLogs)) { alert("ملف النسخة الاحتياطية غير مطابق لتنسيق تطبيق معلم نبض."); return; }
+          saveDailyLogs(parsed.dailyLogs);
+          if (parsed.lastPage && Number(parsed.lastPage) >= 1 && Number(parsed.lastPage) <= 604) renderPage(Number(parsed.lastPage));
+          renderDailyLogsTable();
+          alert("✅ تم استيراد سجل التسميع والبيانات بنجاح بدون إنترنت.");
+        } catch (err) { alert("تعذر قراءة ملف النسخة الاحتياطية — تأكد من اختيار ملف (.json) صحيح."); }
+        finally { fileInput.value = ""; }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    document.getElementById("clearDailyLogBtn").addEventListener("click", () => {
+      if (confirm("هل تريد مسح سجل التسميع اليومي المحفوظ على هذا الجهاز؟")) {
+        localStorage.removeItem(STORAGE_KEY_DAILY_LOG);
+        renderDailyLogsTable();
+      }
+    });
+
+    document.getElementById("startReciteBtn").addEventListener("click", startRecitation);
+    document.getElementById("readPageLoudBtn").addEventListener("click", readPageLoud);
+    document.getElementById("pauseBtn").addEventListener("click", pauseProgram);
+    document.getElementById("stopAllBtn").addEventListener("click", () => stopAll(true));
+    document.getElementById("shareWhatsAppBtn").addEventListener("click", shareOnWhatsApp);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+    }
+
+    loadSavedQuran();
+    renderPage(currentPageNum);
+    renderDailyLogsTable();
+  </script>
+</body>
+</html>

@@ -158,7 +158,7 @@
       </div>
     </header>
 
-    <div id="downloadHint" class="status-pill" style="display:none;margin:8px 0;text-align:center;">⬇️ التحميل موجود في آخر الصفحة</div>
+    <div id="downloadHint" class="status-pill" style="display:none;margin:8px 0;text-align:center;">⬇️ التحميل في قسم الإعدادات تحت نص الصفحة</div>
 
     <section class="card" id="controlsCard">
       <h2 class="card-header-title">🎙️ التسميع الصوتي والتحكم الكامل</h2>
@@ -181,6 +181,34 @@
         <span id="surahRangeInfo">السور والآيات</span>
       </div>
       <div class="quran-page-box" id="quranPageContainer">جاري تحميل نص الصفحة...</div>
+    </section>
+
+    <section class="card" id="settingsCard">
+      <h2 class="card-header-title">⚙️ إعدادات المصحف والتسميع (مشروع تنزيل — Tanzil)</h2>
+      <div class="controls-grid">
+        <div class="control-box">
+          <label for="pageSelect">📖 رقم الصفحة (1 إلى 604)</label>
+          <select id="pageSelect"></select>
+        </div>
+        <div class="control-box">
+          <label for="repeatCountInput">🔁 عدد مرات التسميع للصفحة</label>
+          <input type="number" id="repeatCountInput" min="1" max="50" value="1" />
+        </div>
+        <div class="control-box">
+          <label for="volumeSlider">🔊 مستوى صوت التسميع والقراءة</label>
+          <input type="range" id="volumeSlider" min="0.2" max="1" step="0.1" value="1" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-download" id="downloadQuranBtn" type="button">⬇️ تحميل القرآن كاملاً (بدون نت مدى الحياة)</button>
+        <button class="btn-secondary" id="prevPageBtn" type="button">⬅️ الصفحة السابقة</button>
+        <button class="btn-secondary" id="nextPageBtn" type="button">الصفحة التالية ➡️</button>
+      </div>
+      <div class="status-strip">
+        <span class="status-pill" id="offlineStatusPill">حالة المصحف: جاري الفحص...</span>
+        <span class="status-pill" id="repeatProgressPill">التسميع: 0 من 1</span>
+        <span class="status-pill" id="reciteStatePill">الحالة: جاهز</span>
+      </div>
     </section>
 
     <section class="card" id="errorsCard">
@@ -228,34 +256,6 @@
         <div><strong>1. المصدر الرئيسي للقرآن الكريم:</strong> مشروع تنزيل (<strong>Tanzil.net</strong>) — نص القرآن الكريم المعتمد، مع حفظ كامل المصحف محلياً على جهازك للعمل <strong>بدون إنترنت مدى الحياة</strong> بعد إتمام التحميل الأول.</div>
         <div><strong>2. التاريخ والتوقيت:</strong> التوقيت الرسمي لجمهورية مصر العربية (<strong>Africa/Cairo</strong>) مع التاريخ الهجري والميلادي المحدث لحظياً.</div>
         <div><strong>3. المشاركة:</strong> الإرسال المباشر عبر تطبيق <strong>واتساب (WhatsApp)</strong>.</div>
-      </div>
-    </section>
-
-    <section class="card" id="settingsCard">
-      <h2 class="card-header-title">⚙️ إعدادات المصحف والتسميع (مشروع تنزيل — Tanzil)</h2>
-      <div class="controls-grid">
-        <div class="control-box">
-          <label for="pageSelect">📖 رقم الصفحة (1 إلى 604)</label>
-          <select id="pageSelect"></select>
-        </div>
-        <div class="control-box">
-          <label for="repeatCountInput">🔁 عدد مرات التسميع للصفحة</label>
-          <input type="number" id="repeatCountInput" min="1" max="50" value="1" />
-        </div>
-        <div class="control-box">
-          <label for="volumeSlider">🔊 مستوى صوت التسميع والقراءة</label>
-          <input type="range" id="volumeSlider" min="0.2" max="1" step="0.1" value="1" />
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="btn-download" id="downloadQuranBtn" type="button">⬇️ تحميل القرآن كاملاً (بدون نت مدى الحياة)</button>
-        <button class="btn-secondary" id="prevPageBtn" type="button">⬅️ الصفحة السابقة</button>
-        <button class="btn-secondary" id="nextPageBtn" type="button">الصفحة التالية ➡️</button>
-      </div>
-      <div class="status-strip">
-        <span class="status-pill" id="offlineStatusPill">حالة المصحف: جاري الفحص...</span>
-        <span class="status-pill" id="repeatProgressPill">التسميع: 0 من 1</span>
-        <span class="status-pill" id="reciteStatePill">الحالة: جاهز</span>
       </div>
     </section>
 

@@ -162,9 +162,10 @@
 
     <section class="card" id="controlsCard">
       <h2 class="card-header-title">🎙️ التسميع الصوتي والتحكم الكامل</h2>
+      <div id="tilawaNote" style="font-size:0.85rem;margin:6px 0;opacity:0.9;">🎧 التلاوة بصوت الشيخ محمد صديق المنشاوي (مرتّل)، آية آية، وتحتاج إنترنت. نص المصحف نفسه يعمل بدون نت.</div>
       <div class="btn-row">
         <button class="btn-recite" id="startReciteBtn" type="button">🎤 ابدأ التسميع بصوتك وتصحيح الخطأ</button>
-        <button class="btn-tts" id="readPageLoudBtn" type="button">🔊 اسمع القراءة (بصوت الجهاز)</button>
+        <button class="btn-tts" id="readPageLoudBtn" type="button">🎧 اسمع التلاوة (المنشاوي - مرتّل)</button>
         <button class="btn-tts" id="playMyRecordingBtn" type="button" disabled>🔊 اسمع تسجيلي (بصوتك أنت)</button>
         <audio id="myRecordingAudio" preload="auto" style="display:none"></audio>
         <button class="btn-pause" id="pauseBtn" type="button">⏸️ إيقاف مؤقت</button>
@@ -541,7 +542,6 @@
       const a = document.getElementById("myRecordingAudio");
       if (!myRecUrl) return;
       if (!a.paused) { a.pause(); a.currentTime = 0; setMyRecBtn(true, "🔊 اسمع تسجيلي (بصوتك أنت)"); return; }
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       a.volume = getLoudVolume();
       a.onended = () => setMyRecBtn(true, "🔊 اسمع تسجيلي (بصوتك أنت)");
       a.play().then(() => setMyRecBtn(true, "⏹️ إيقاف تسجيلي")).catch(() => {});
@@ -587,39 +587,68 @@
 
     function getLoudVolume() { return Math.min(1, Math.max(0.2, Number(document.getElementById("volumeSlider").value) || 1)); }
 
+    let tilawaAudio = null, tilawaActive = false, tilawaToken = 0;
+    const TILAWA_BASE = "https://cdn.islamic.network/quran/audio/128/ar.minshawi/";
+    function tilawaStartNumber(pageNum) {
+      if (pageNum === 1) return 1;
+      if (!quranData || quranData.length < 604) return null;
+      let n = 1;
+      for (let i = 0; i < pageNum - 1; i++) n += quranData[i].ayahs.length;
+      return n;
+    }
+    function tilawaFail(msg) {
+      stopTilawa();
+      document.getElementById("reciteStatePill").textContent = "الحالة: " + msg;
+      alert(msg);
+    }
+    function stopTilawa() {
+      tilawaToken++; tilawaActive = false;
+      if (tilawaAudio) { try { tilawaAudio.pause(); } catch (e) {} tilawaAudio.onended = null; tilawaAudio.onerror = null; tilawaAudio = null; }
+    }
     function readPageLoud() {
-      if (!("speechSynthesis" in window)) { alert("ميزة النطق الصوتي غير مدعومة في هذا المتصفح."); return; }
       stopAll(false); isStopped = false; isPaused = false;
+      if (!navigator.onLine) { tilawaFail("التلاوة محتاجة نت. النص شغال بدون نت."); return; }
       const pageObj = getPageObject(currentPageNum);
-      const fullText = pageObj.ayahs.map((a) => a.text).join(" . ");
-      const repeatsNeeded = Math.max(1, Number(document.getElementById("repeatCountInput").value) || 1);
-      document.getElementById("reciteStatePill").textContent = "الحالة: قراءة بصوت عالٍ 🔊";
-      setupMediaSession();
-      let count = 0;
-      function speakOnce() {
-        if (isStopped || count >= repeatsNeeded) {
-          document.getElementById("reciteStatePill").textContent = "الحالة: انتهت القراءة ✅";
-          return;
-        }
-        count++; completedRepeats = count; updateRepeatBadge();
-        const utter = new SpeechSynthesisUtterance(fullText);
-        utter.lang = "ar-SA"; utter.rate = 0.92; utter.pitch = 1.0; utter.volume = getLoudVolume();
-        utter.onend = () => { if (!isStopped) setTimeout(speakOnce, 450); };
-        window.speechSynthesis.speak(utter);
+      const start = tilawaStartNumber(currentPageNum);
+      if (start === null || !pageObj.ayahs.length || pageObj.surahs[0] === "المصحف الشريف") {
+        tilawaFail("حمّل القرآن كاملاً أولاً (من آخر الصفحة) عشان تشتغل التلاوة لباقي الصفحات."); return;
       }
-      speakOnce();
+      const total = pageObj.ayahs.length;
+      const repeatsNeeded = Math.max(1, Number(document.getElementById("repeatCountInput").value) || 1);
+      const token = ++tilawaToken; tilawaActive = true;
+      tilawaAudio = new Audio(); tilawaAudio.preload = "auto";
+      setupMediaSession();
+      let idx = 0, count = 1; completedRepeats = 1; updateRepeatBadge();
+      function playNext() {
+        if (token !== tilawaToken) return;
+        if (idx >= total) {
+          if (count >= repeatsNeeded) { tilawaActive = false; document.getElementById("reciteStatePill").textContent = "الحالة: انتهت التلاوة ✅"; return; }
+          count++; idx = 0; completedRepeats = count; updateRepeatBadge();
+        }
+        tilawaAudio.src = TILAWA_BASE + (start + idx) + ".mp3";
+        tilawaAudio.volume = getLoudVolume();
+        document.getElementById("reciteStatePill").textContent = "الحالة: تلاوة آية " + (idx + 1) + " من " + total + " 🎧";
+        tilawaAudio.play().catch(() => { if (token === tilawaToken && !isPaused) tilawaFail("التلاوة محتاجة نت. النص شغال بدون نت."); });
+      }
+      tilawaAudio.onended = () => { idx++; playNext(); };
+      tilawaAudio.onerror = () => { if (token === tilawaToken) tilawaFail("التلاوة محتاجة نت. النص شغال بدون نت."); };
+      playNext();
     }
 
     function pauseProgram() {
+      if (tilawaActive && tilawaAudio) {
+        isPaused = !isPaused;
+        if (isPaused) { tilawaAudio.pause(); document.getElementById("pauseBtn").textContent = "▶️ استئناف"; }
+        else { tilawaAudio.play().catch(() => {}); document.getElementById("pauseBtn").textContent = "⏸️ إيقاف مؤقت"; }
+        return;
+      }
       isPaused = !isPaused;
       if (isPaused) {
-        if ("speechSynthesis" in window) window.speechSynthesis.pause();
         if (recognition && isRecognizing) { try { recognition.stop(); } catch (e) {} }
         if (myRecorder && myRecorder.state === "recording") { try { myRecorder.pause(); } catch (e) {} }
         document.getElementById("reciteStatePill").textContent = "الحالة: متوقف مؤقتاً ⏸️";
         document.getElementById("pauseBtn").textContent = "▶️ استئناف";
       } else {
-        if ("speechSynthesis" in window) window.speechSynthesis.resume();
         if (myRecorder && myRecorder.state === "paused") { try { myRecorder.resume(); } catch (e) {} }
         document.getElementById("reciteStatePill").textContent = "الحالة: مستمر ▶️";
         document.getElementById("pauseBtn").textContent = "⏸️ إيقاف مؤقت";
@@ -630,7 +659,7 @@
     function stopAll(updateLabel = true) {
       isStopped = true; isPaused = false;
       document.getElementById("pauseBtn").textContent = "⏸️ إيقاف مؤقت";
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      stopTilawa();
       if (recognition) { try { recognition.abort(); } catch (e) {} }
       stopMyRecording();
       if (updateLabel) document.getElementById("reciteStatePill").textContent = "الحالة: متوقف تماماً ⏹️";

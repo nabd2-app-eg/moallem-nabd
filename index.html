@@ -144,6 +144,34 @@
     .sources-box { background: linear-gradient(135deg, #eff6ff, #f5f3ff); border-radius: 14px; padding: 10px 12px; border: 2px solid #c7d2fe; font-size: 0.92rem; line-height: 1.7; }
     .copyright-card { background: linear-gradient(135deg, #0f172a, #1e293b); color: #f8fafc; border-radius: 16px; padding: 10px 12px; margin-top: 8px; text-align: center; border: 2px solid #f59e0b; }
     .copyright-card .dua { color: #fde047; font-size: 1.05rem; font-weight: 800; margin: 4px 0; }
+  
+    /* ===== إطار صفحة المصحف ===== */
+    .mushaf-shell{position:relative;padding:8px 7px 6px;margin-top:4px;background:#fbf3e0;border:3px double #8a6a2f;border-radius:5px;box-shadow:0 0 0 1px #c9a24f,inset 0 0 0 1px #c9a24f,0 2px 5px rgba(120,90,30,.16);}
+    .mushaf-shell::after{content:"";position:absolute;inset:6px;border:1px solid #cbb072;border-radius:2px;pointer-events:none;}
+    .mushaf-corner{position:absolute;width:24px;height:24px;pointer-events:none;background-repeat:no-repeat;background-size:contain;opacity:.95;}
+    .mushaf-corner.tl{top:5px;left:5px;}
+    .mushaf-corner.tr{top:5px;right:5px;transform:scaleX(-1);}
+    .mushaf-corner.bl{bottom:5px;left:5px;transform:scaleY(-1);}
+    .mushaf-corner.br{bottom:5px;right:5px;transform:scale(-1,-1);}
+    .mushaf-corner{width:24px;height:24px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M1.5 22.5C1.5 12.5 7.5 3.5 22.5 1.5' fill='none' stroke='%238a6a2f' stroke-width='1.5' stroke-linecap='round'/><path d='M1.5 22.5C6 17 9.5 15.5 15.5 15.2' fill='none' stroke='%23c9a24f' stroke-width='1' stroke-linecap='round'/><path d='M10.5 4.2C12.6 6.2 12.6 8.6 10.4 10.6C8.4 8.5 8.4 6.1 10.5 4.2Z' fill='%23c9a24f' opacity='.85'/><circle cx='5.6' cy='6.4' r='1.5' fill='%23c9a24f'/><path d='M18.6 3.2c1.1.9 1.3 2.1.5 3.2-.9-.6-1.3-1.9-.5-3.2Z' fill='%23b8860b' opacity='.8'/></svg>");}
+    .mushaf-band{height:12px;margin:2px 1px 5px;border:1px solid #b8860b;border-radius:2px;background-color:#f7ecd3;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12'><rect width='12' height='12' fill='%23f7ecd3'/><path d='M6 0.7 L11.3 6 L6 11.3 L0.7 6Z' fill='none' stroke='%23b8860b' stroke-width='0.9'/><circle cx='6' cy='6' r='1.3' fill='%23c9a24f'/></svg>");background-repeat:repeat-x;background-position:center;}
+    .mushaf-band.bottom{margin:5px 1px 2px;}
+    .mushaf-head,.mushaf-foot{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:2px 4px;}
+    .mushaf-plaque{flex:1 1 auto;min-width:0;text-align:center;font-family:"AmiriQuran",serif;font-size:1.06rem;font-weight:700;color:#4a2f0d;background:linear-gradient(180deg,#fdf7e6,#eed9a8);border:1px solid #a8802c;border-radius:16px/11px;box-shadow:inset 0 0 0 2px #fdfaf0,inset 0 0 0 3px #d9bf7e,0 1px 1px rgba(120,90,30,.15);padding:0 10px;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .mushaf-badge{flex:0 0 auto;font-size:.7rem;font-weight:800;color:#5b3d12;background:linear-gradient(180deg,#fdf7e6,#efdcb0);border:1px solid #a8802c;border-radius:9px;padding:1px 6px;box-shadow:inset 0 0 0 1px #fdfaf0;}
+    .mushaf-shell.surah-start .mushaf-plaque{display:none;}
+    .mushaf-page-no{margin:0 auto;font-size:.78rem;font-weight:800;color:#4a2f0d;background:linear-gradient(180deg,#fdf7e6,#eed9a8);border:1px solid #a8802c;border-radius:11px;padding:0 14px;box-shadow:inset 0 0 0 1px #fdfaf0,inset 0 0 0 2px #d9bf7e;}
+    #pageCard{padding:8px 6px;}
+    .mimg-wrap{position:relative;background:#fbf3e0;border-radius:2px;overflow:hidden;min-height:150px;box-shadow:0 0 0 1px #e8d9b5;}
+    .mimg-wrap img{display:block;width:100%;height:auto;mix-blend-mode:multiply;}
+    .mimg-msg{padding:20px 12px;text-align:center;font-weight:800;color:#5b3d12;line-height:1.9;}
+    .mimg-msg button{margin-top:8px;}
+    .mushaf-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+    .mushaf-tools button,.mimg-msg button{padding:7px 12px;border-radius:10px;border:0;font-weight:800;font-family:inherit;cursor:pointer;background:#0284c7;color:#fff;}
+    .mushaf-tools .mt-alt{background:#e2e8f0;color:#1e293b;}
+    .mushaf-dl{margin-top:8px;font-size:.9rem;font-weight:700;color:#334155;line-height:1.8;}
+    .mushaf-dl progress{width:100%;height:16px;}
+    .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
   </style>
 </head>
 <body>
@@ -191,13 +219,27 @@
 
     <section class="card" id="pageCard">
       <h2 class="card-header-title">📜 نص الصفحة الكاملة</h2>
-      <div class="mushaf-top">
-        <span id="mtSurah"></span>
-        <span class="mt-mid" id="pageTitleInfo">الصفحة رقم 1</span>
-        <span id="mtJuz"></span>
+      <div class="mushaf-shell" id="mushafShell">
+        <span class="mushaf-corner tl"></span><span class="mushaf-corner tr"></span><span class="mushaf-corner bl"></span><span class="mushaf-corner br"></span>
+        <div class="mushaf-band"></div>
+        <div class="mushaf-head">
+          <span class="mushaf-badge" id="mtJuz">الجزء ١</span>
+          <span class="mushaf-plaque" id="mtSurah">الفاتحة</span>
+          <span class="mushaf-badge" id="mtHizb">الحزب ١</span>
+        </div>
+        <span class="mt-mid" id="pageTitleInfo" style="display:none">الصفحة رقم 1</span>
+        <span id="surahRangeInfo" style="display:none"></span>
+        <div class="mimg-wrap" id="mimgWrap"><div class="mimg-msg" id="mimgMsg">جاري تحميل صورة الصفحة...</div></div>
+        <div class="quran-page-box vh" id="quranPageContainer">جاري تحميل نص الصفحة...</div>
+        <div class="mushaf-band bottom"></div>
+        <div class="mushaf-foot"><span class="mushaf-page-no" id="mtPageNo">١</span></div>
       </div>
-      <span id="surahRangeInfo" style="display:none"></span>
-      <div class="quran-page-box" id="quranPageContainer">جاري تحميل نص الصفحة...</div>
+      <div class="mushaf-tools">
+        <button type="button" class="mt-alt" id="viewModeBtn">🔤 اعرض النص بدل الصورة</button>
+        <button type="button" id="dlAllBtn">⬇️ نزّل المصحف كله (٦٠٤ صورة · ٧١ ميجا)</button>
+      </div>
+      <div class="mushaf-dl" id="mushafDl"></div>
+      <div class="mushaf-dl" style="font-size:.78rem;font-weight:600;color:#64748b;">الصور: مصحف المدينة النبوية (الطبعة القديمة، ١٥ سطراً) من خطوط مجمع الملك فهد لطباعة المصحف الشريف، بتوليد quran.com الرسمي (quran/quran.com-images). النص المستعمل في التسميع من مشروع تنزيل.</div>
     </section>
 
     <section class="card" id="settingsCard">
@@ -252,6 +294,7 @@
         <p style="margin: 0 0 8px; font-weight: 800;">تطبيق حفظ وتسميع القرآن الكريم بصفحة كاملة — الخط والنص يعملان بدون إنترنت بعد التحميل</p>
         <p style="margin: 0 0 8px;"><strong>«معلم نبض»</strong> هو تطبيق قرآني تفاعلي مجاني لوجه الله تعالى، صُمم ليكون معيناً عملياً لحفظ القرآن الكريم ومراجعته بصفحة كاملة على هاتفي <strong>أندرويد</strong> و<strong>آيفون</strong>، مع حفظ نص المصحف والخط على الجهاز بعد تحميله مرة واحدة من <strong>مشروع تنزيل (Tanzil)</strong>، فيعمل النص بدون إنترنت. التلاوة والتسميع بالميكروفون يحتاجان اتصالاً بالإنترنت.</p>
         <p style="margin: 0;">يجمع التطبيق بين التسميع الصوتي وتوضيح الفروق بين ما سمعه والآية، وتكرار التسميع، والقراءة بصوت عالٍ، والتحكم من أزرار الموبايل وأزرار الإيقاف، وسجل التسميع اليومي التلقائي مع النسخ الاحتياطي ومشاركة النتائج عبر <strong>واتساب</strong>، وعرض التاريخ الهجري والميلادي والساعة بتوقيت مصر.</p>
+        <p style="margin: 8px 0 0;">صور صفحات المصحف من مصحف المدينة النبوية (الطبعة القديمة، ١٥ سطراً) بخطوط مجمع الملك فهد لطباعة المصحف الشريف، بتوليد quran.com الرسمي (مستودع quran/quran.com-images المفتوح).</p>
       </div>
     </section>
 
@@ -440,7 +483,10 @@
       document.getElementById("pageTitleInfo").textContent = "الصفحة رقم " + pageObj.pageNumber + " من 604";
       document.getElementById("surahRangeInfo").textContent = "السور: " + (pageObj.surahs.join(" - ") || "القرآن الكريم");
       document.getElementById("mtSurah").textContent = pageObj.surahs[0] || "";
-      document.getElementById("mtJuz").textContent = "الجزء " + toArabicDigits(juzOfPage(pageObj.pageNumber));
+      document.getElementById("mtJuz").textContent = "الجزء " + toArabicDigits(PAGE_JUZ[currentPageNum - 1] || juzOfPage(pageObj.pageNumber));
+      document.getElementById("mushafShell").classList.toggle("surah-start", PAGE_SURAH_START.indexOf(currentPageNum) !== -1);
+      document.getElementById("mtHizb").textContent = "الحزب " + toArabicDigits(PAGE_HIZB[currentPageNum - 1] || 1);
+      document.getElementById("mtPageNo").textContent = toArabicDigits(currentPageNum);
       const container = document.getElementById("quranPageContainer");
       container.innerHTML = "";
       const real = !!(quranData && quranData[currentPageNum - 1]) || currentPageNum === 1;
@@ -481,11 +527,155 @@
         container.appendChild(mark);
         container.appendChild(document.createTextNode(" "));
       });
+      showPageImage(currentPageNum);
     }
 
     pageSelect.addEventListener("change", (e) => renderPage(e.target.value));
     document.getElementById("prevPageBtn").addEventListener("click", () => renderPage(currentPageNum - 1));
     document.getElementById("nextPageBtn").addEventListener("click", () => renderPage(currentPageNum + 1));
+
+
+    // ===== صور صفحات مصحف المدينة (الطبعة القديمة 15 سطراً — خطوط مجمع الملك فهد، توليد quran.com) =====
+    const IMG_COMMIT = "a04bc4e91149f01991c246101ca0343bf7ac69aa";
+    const IMG_CACHE = "moallem-nabd-mushaf-images-v2";
+    const IMG_TOTAL_BYTES = 74368630;
+    const STORAGE_KEY_VIEW = "moallem_nabd_view_mode";
+    const PAGE_JUZ = [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30];
+    const PAGE_SURAH_START = [1,2,50,77,128,151,177,187,208,249,262,282,305,322,332,342,350,367,377,411,415,418,428,446,453,477,483,496,499,507,511,518,526,542,549,553,556,558,560,562,572,574,582,585,586,587,590,591,593,595,597,598,601,602,603,604];
+    const PAGE_HIZB = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 20, 20, 20, 20, 20, 20, 20, 20, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 28, 28, 28, 28, 28, 28, 28, 28, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 30, 30, 30, 30, 30, 30, 30, 30, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 32, 32, 32, 32, 32, 32, 32, 32, 32, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 41, 41, 41, 41, 41, 41, 41, 41, 41, 41, 41, 41, 42, 42, 42, 42, 42, 42, 42, 42, 43, 43, 43, 43, 43, 43, 43, 43, 43, 43, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 52, 52, 52, 52, 52, 52, 52, 52, 53, 53, 53, 53, 53, 53, 53, 53, 53, 53, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 56, 56, 56, 56, 56, 56, 56, 56, 56, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 59, 59, 59, 59, 59, 59, 59, 59, 59, 59, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60];
+    function imgUrls(n) {
+      return [
+        "https://raw.githubusercontent.com/Five-Prayers/quran-pages/" + IMG_COMMIT + "/quran_pages/" + n + ".png",
+        "https://cdn.jsdelivr.net/gh/Five-Prayers/quran-pages@" + IMG_COMMIT + "/quran_pages/" + n + ".png"
+      ];
+    }
+    let viewMode = localStorage.getItem(STORAGE_KEY_VIEW) === "text" ? "text" : "image";
+    let imgToken = 0, curImgUrl = null, dlRunning = false, dlCancel = false;
+    async function imgCache() { return window.caches ? caches.open(IMG_CACHE) : null; }
+    async function getPageBlob(n, opts) {
+      const cache = await imgCache();
+      const urls = imgUrls(n);
+      if (cache) { const hit = await cache.match(urls[0]); if (hit) return hit.blob(); }
+      if (opts && opts.cachedOnly) return null;
+      let lastErr = null;
+      for (let i = 0; i < urls.length; i++) {
+        try {
+          const res = await fetch(urls[i], { mode: "cors" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const ct = res.headers.get("content-type") || "";
+          if (ct && ct.indexOf("image") === -1) throw new Error("not image");
+          if (cache) { try { await cache.put(urls[0], res.clone()); } catch (e) {} }
+          return res.blob();
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error("fetch failed");
+    }
+    function prefetchNeighbors(n) {
+      [n - 1, n + 1].forEach((m) => { if (m >= 1 && m <= 604 && navigator.onLine) getPageBlob(m).catch(() => {}); });
+    }
+    async function cachedCount() {
+      const cache = await imgCache(); if (!cache) return 0;
+      return (await cache.keys()).length;
+    }
+    async function showPageImage(n) {
+      const wrap = document.getElementById("mimgWrap");
+      const shell = document.getElementById("mushafShell");
+      const token = ++imgToken;
+      shell.classList.toggle("text-mode", viewMode !== "image");
+      document.getElementById("quranPageContainer").classList.toggle("vh", viewMode === "image");
+      document.getElementById("viewModeBtn").textContent = viewMode === "image" ? "🔤 اعرض النص بدل الصورة" : "🖼️ اعرض صورة المصحف";
+      if (viewMode !== "image") { wrap.style.display = "none"; return; }
+      wrap.style.display = "block";
+      try {
+        const cachedFirst = await getPageBlob(n, { cachedOnly: true });
+        if (!cachedFirst) { wrap.innerHTML = '<div class="mimg-msg">جاري تحميل صورة الصفحة...</div>'; }
+        const blob = cachedFirst || await getPageBlob(n);
+        if (token !== imgToken) return;
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.alt = "صفحة " + n + " من مصحف المدينة النبوية";
+        img.decoding = "async";
+        img.onload = () => {
+          if (token !== imgToken) { URL.revokeObjectURL(url); return; }
+          wrap.innerHTML = ""; wrap.appendChild(img);
+          if (curImgUrl) URL.revokeObjectURL(curImgUrl);
+          curImgUrl = url;
+          prefetchNeighbors(n);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); if (token === imgToken) showImgError(wrap, n); };
+        img.src = url;
+      } catch (e) {
+        if (token === imgToken) showImgError(wrap, n);
+      }
+    }
+    function showImgError(wrap, n) {
+      const offline = !navigator.onLine;
+      wrap.innerHTML = "";
+      const m = document.createElement("div"); m.className = "mimg-msg";
+      m.textContent = offline ? "صورة هذه الصفحة غير محفوظة على جهازك ولا يوجد اتصال بالإنترنت. نعرض لك النص مؤقتاً. اتصل بالإنترنت ثم نزّل المصحف كله مرة واحدة ليعمل بدون إنترنت." : "تعذر تحميل صورة الصفحة الآن. نعرض لك النص مؤقتاً. جرّب مرة أخرى أو نزّل المصحف كله.";
+      m.appendChild(document.createElement("br"));
+      const b1 = document.createElement("button"); b1.type = "button"; b1.textContent = "⬇️ نزّل المصحف كله"; b1.addEventListener("click", startDownloadAll);
+      const b2 = document.createElement("button"); b2.type = "button"; b2.style.marginInlineStart = "6px"; b2.textContent = "🔄 إعادة المحاولة"; b2.addEventListener("click", () => showPageImage(n));
+      const b3 = document.createElement("button"); b3.type = "button"; b3.style.marginInlineStart = "6px"; b3.className = "mt-alt"; b3.textContent = "🔤 اعرض النص دائماً"; b3.addEventListener("click", () => { viewMode = "text"; localStorage.setItem(STORAGE_KEY_VIEW, "text"); showPageImage(n); });
+      m.append(b1, b2, b3); wrap.appendChild(m);
+      document.getElementById("quranPageContainer").classList.remove("vh");
+      document.getElementById("mushafShell").classList.add("text-mode");
+    }
+    document.getElementById("viewModeBtn").addEventListener("click", () => {
+      viewMode = viewMode === "image" ? "text" : "image";
+      localStorage.setItem(STORAGE_KEY_VIEW, viewMode);
+      showPageImage(currentPageNum);
+    });
+    function mb(b) { return (b / 1048576).toFixed(0); }
+    async function refreshDlStatus() {
+      const box = document.getElementById("mushafDl");
+      if (dlRunning) return;
+      try {
+        const c = await cachedCount();
+        box.textContent = c >= 604 ? "✅ المصحف كله (٦٠٤ صفحة) محفوظ على جهازك ويعمل بدون إنترنت." : "المحفوظ للعمل بدون إنترنت: " + c + " من ٦٠٤ صفحة. تنزيل الكل يحتاج حوالي " + mb(IMG_TOTAL_BYTES) + " ميجا.";
+        document.getElementById("dlAllBtn").style.display = c >= 604 ? "none" : "";
+      } catch (e) { box.textContent = ""; }
+    }
+    async function startDownloadAll() {
+      if (dlRunning) { dlCancel = true; return; }
+      const box = document.getElementById("mushafDl"), btn = document.getElementById("dlAllBtn");
+      if (!navigator.onLine) { box.textContent = "لا يوجد اتصال بالإنترنت الآن. اتصل ثم أعد المحاولة."; return; }
+      if (!window.caches) { box.textContent = "المتصفح لا يدعم حفظ الصور للعمل بدون إنترنت."; return; }
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          const free = (est.quota || 0) - (est.usage || 0);
+          if (est.quota && free < IMG_TOTAL_BYTES * 1.1) {
+            if (!confirm("المساحة المتاحة تقريباً " + mb(free) + " ميجا، والمصحف كله يحتاج حوالي " + mb(IMG_TOTAL_BYTES) + " ميجا. قد لا يكتمل التنزيل. هل تكمل؟")) return;
+          }
+        }
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      } catch (e) {}
+      if (!confirm("سيتم تنزيل ٦٠٤ صورة، حوالي " + mb(IMG_TOTAL_BYTES) + " ميجا. يفضل أن تكون على واي فاي. هل تبدأ؟")) return;
+      dlRunning = true; dlCancel = false; btn.textContent = "⏹️ إيقاف التنزيل";
+      const cache = await imgCache();
+      const have = new Set();
+      for (const rq of await cache.keys()) { const m = rq.url.match(/\/(\d+)\.png$/); if (m) have.add(Number(m[1])); }
+      const todo = []; for (let i = 1; i <= 604; i++) if (!have.has(i)) todo.push(i);
+      let done = have.size, failed = 0, idx = 0;
+      box.innerHTML = '<progress id="dlProg" max="604" value="' + done + '"></progress><div id="dlTxt"></div>';
+      const prog = document.getElementById("dlProg"), txt = document.getElementById("dlTxt");
+      const upd = () => { prog.value = done; txt.textContent = "تم " + done + " من ٦٠٤ صفحة" + (failed ? " · تعذر " + failed : ""); };
+      upd();
+      async function worker() {
+        while (!dlCancel && idx < todo.length) {
+          const n = todo[idx++];
+          try { await getPageBlob(n); done++; } catch (e) { failed++; if (!navigator.onLine) { dlCancel = true; } }
+          upd();
+        }
+      }
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      dlRunning = false; btn.textContent = "⬇️ نزّل المصحف كله (٦٠٤ صورة · ٧١ ميجا)";
+      await refreshDlStatus();
+      if (failed || dlCancel) box.insertAdjacentText("beforeend", " " + (dlCancel ? "توقف التنزيل. الصفحات المحفوظة باقية، اضغط تنزيل لإكمال الباقي." : "بعض الصفحات لم تُنزَّل. اضغط تنزيل لإعادة المحاولة."));
+    }
+    document.getElementById("dlAllBtn").addEventListener("click", startDownloadAll);
+    window.addEventListener("online", () => { refreshDlStatus(); });
 
     function normalizeArabic(text) {
       return (text || "")
@@ -526,17 +716,22 @@
       const expectedWords = normalizeArabic(expectedFull).split(" ").filter(Boolean);
       const heardWords = normalizeArabic(spokenText).split(" ").filter(Boolean);
       const errors = [];
-      for (let i = 0; i < heardWords.length; i++) {
-        const expWord = expectedWords[i] || "(زيادة كلمة)";
-        const hrdWord = heardWords[i];
-        if (!wordsMatch(expWord, hrdWord)) {
-          errors.push({
-            position: i + 1,
-            expected: expWord,
-            heard: hrdWord,
-            reason: i >= expectedWords.length ? "نطق كلمة إضافية غير موجودة في موضعها بالصفحة" : "اختلاف نطق الكلمة عن النص المعتمد في المصحف"
-          });
-        }
+      let ei = 0, hi = 0;
+      while (hi < heardWords.length) {
+        const expWord = expectedWords[ei];
+        const hrdWord = heardWords[hi];
+        if (expWord === hrdWord) { ei++; hi++; continue; }
+        // كلمة مكتوبة موصولة في النص ومنطوقة مفصولة (أو العكس): «بعدما» / «بعد ما»
+        if (expWord && heardWords[hi + 1] && expWord === hrdWord + heardWords[hi + 1]) { ei++; hi += 2; continue; }
+        if (expWord && expectedWords[ei + 1] && expWord + expectedWords[ei + 1] === hrdWord) { ei += 2; hi++; continue; }
+        if (expWord && wordsMatch(expWord, hrdWord)) { ei++; hi++; continue; }
+        errors.push({
+          position: hi + 1,
+          expected: expWord || "(زيادة كلمة)",
+          heard: hrdWord,
+          reason: !expWord ? "نطق كلمة إضافية غير موجودة في موضعها بالصفحة" : "اختلاف نطق الكلمة عن النص المعتمد في المصحف"
+        });
+        ei++; hi++;
       }
       lastErrorsList = errors;
       renderErrorsReport(errors, expectedWords.length, heardWords.length);

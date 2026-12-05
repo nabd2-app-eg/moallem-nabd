@@ -1,4 +1,4 @@
-const CACHE_NAME = "moallem-nabd-cache-v1.3.0";
+const CACHE_NAME = "moallem-nabd-cache-v1.3.1";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -18,7 +18,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys.filter((key) => key.indexOf("moallem-nabd-cache-") === 0 && key !== CACHE_NAME).map((key) => caches.delete(key))
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
       )
     )
   );
@@ -26,7 +26,6 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {

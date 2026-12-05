@@ -210,7 +210,7 @@
             </svg>
           </div>
           <div>
-            <h1 class="app-title">معلم نبض <span id="titleVersion" style="font-size:0.6em;font-weight:600;opacity:0.9;white-space:nowrap;">v1.5.3</span></h1>
+            <h1 class="app-title">معلم نبض <span id="titleVersion" style="font-size:0.6em;font-weight:600;opacity:0.9;white-space:nowrap;">v1.5.4</span></h1>
           </div>
         </div>
       </div>
@@ -305,6 +305,17 @@
           <input type="number" id="repeatCountInput" min="1" max="50" value="1" />
         </div>
         <div class="control-box">
+          <label for="maxRecSelect">⏱️ مدة التسميع القصوى (اختياري)</label>
+          <select id="maxRecSelect">
+            <option value="0">بدون حد</option>
+            <option value="1">دقيقة</option>
+            <option value="2">دقيقتان</option>
+            <option value="3">٣ دقائق</option>
+            <option value="5">٥ دقائق</option>
+            <option value="10">١٠ دقائق</option>
+          </select>
+        </div>
+        <div class="control-box">
           <label for="volumeSlider">🔊 مستوى صوت التسميع والقراءة</label>
           <input type="range" id="volumeSlider" min="0.2" max="1" step="0.1" value="1" />
         </div>
@@ -393,7 +404,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v1.5.3";
+    const APP_VERSION = "v1.5.4";
     const QURAN_SOURCE_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
     const STORAGE_KEY_QURAN = "moallem_nabd_quran_v1";
     const STORAGE_KEY_PAGE = "moallem_nabd_last_page_v1";
@@ -1402,6 +1413,32 @@ ${listText}
       });
       window.addEventListener("online", () => { if (!dl) msg("الإنترنت رجع."); });
       renderAll();
+    })();
+
+    /* ===== مدة التسميع القصوى (اختياري) ===== */
+    (function () {
+      const KEY = "moallem_nabd_maxrec", sel = document.getElementById("maxRecSelect");
+      const ok = ["0", "1", "2", "3", "5", "10"];
+      let saved = "0"; try { const v = localStorage.getItem(KEY); if (ok.includes(v)) saved = v; } catch (e) {}
+      sel.value = saved;
+      sel.addEventListener("change", () => { try { localStorage.setItem(KEY, sel.value); } catch (e) {} });
+      const names = { 1: "دقيقة", 2: "دقيقتين", 3: "٣ دقائق", 5: "٥ دقائق", 10: "١٠ دقائق" };
+      let lastRec = null, elapsed = 0, lastTick = Date.now();
+      setInterval(() => {
+        const now = Date.now(), dt = now - lastTick; lastTick = now;
+        if (!myRecorder) { lastRec = null; return; }
+        if (myRecorder !== lastRec) { lastRec = myRecorder; elapsed = 0; }
+        if (myRecorder.state !== "recording") return;
+        elapsed += dt;
+        const lim = Number(sel.value) || 0;
+        if (lim > 0 && elapsed >= lim * 60000) {
+          elapsed = 0;
+          stopAll(true);
+          const m = "انتهت مدة التسميع (" + names[lim] + "). تم إيقاف التسميع وحفظ التسجيل في الأرشيف.";
+          document.getElementById("reciteStatePill").textContent = "الحالة: " + m;
+          try { recToast(m); } catch (e) {}
+        }
+      }, 1000);
     })();
 
     if ("serviceWorker" in navigator) {

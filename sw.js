@@ -1,9 +1,10 @@
-const CACHE_NAME = "moallem-nabd-cache-v1.2.5";
+const CACHE_NAME = "moallem-nabd-cache-v1.2.6";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./sw.js"
+  "./sw.js",
+  "./AmiriQuran-Regular.ttf"
 ];
 
 self.addEventListener("install", (event) => {
